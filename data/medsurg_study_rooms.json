@@ -1,0 +1,18 @@
+{
+  "accounts": [
+    {
+      "id": "stu_2b084d51692c5295",
+      "name": "Temp Premium Student",
+      "email": "temp-premium@medsurge.test",
+      "academicLevel": "4th Year MBBS",
+      "passcodeHash": "scrypt:e93fe12952b0e5153e401c2e53d58a97:89470f8a65c34861ecafbf7e7d19382ce06d2b045aace3ff7bf428c8120823732fd000bc70b722b51e275a89d1ea146d6b12bcfa4df8953f6a33649c7f6a9d89",
+      "token": "9672f8d76de90ce1211005715a5b5c0ca676676fee0c4074",
+      "createdAt": "2026-12-15T10:59:38.299Z",
+      "lastSeenAt": "2026-12-15T10:59:38.299Z"
+    }
+  ],
+  "sessions": [],
+  "personalGoals": {},
+  "soundPrefs": {},
+  "rooms": []
+}

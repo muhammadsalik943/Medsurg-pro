@@ -1,0 +1,6 @@
+{
+  "name": "MedSurge Pro",
+  "description": "AI Medical Learning & Examination Platform for MBBS, FCPS Part 1, Postgraduate Training, and FCPS Part 2.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

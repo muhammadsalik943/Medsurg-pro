@@ -1,0 +1,2864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedSurge Pro – AI Medical Learning & Examination Platform</title>
+  <meta name="description" content="MedSurge Pro: Complete medical learning and examination platform for MBBS, FCPS Part 1, Postgraduate Training, and FCPS Part 2." />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            navy: { 50: '#f0f4f8', 100: '#d9e2ec', 500: '#243b53', 700: '#102a43', 800: '#0b1f33', 900: '#071524' },
+            teal: { 50: '#f0fdfa', 100: '#ccfbf1', 500: '#14b8a6', 600: '#0d9488', 700: '#0f766e' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .dark .scrollbar-thin::-webkit-scrollbar-thumb { background: #334155; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200">
+  <div id="app" class="min-h-screen flex flex-col">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-40 bg-white/95 dark:bg-navy-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+      <div class="max-w-7xl mx-auto px-3 sm:px-5 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button id="mobileMenuBtn" type="button" class="lg:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Toggle Menu">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <button id="brandHomeBtn" type="button" class="flex items-center gap-2.5 text-left">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-navy-700 to-teal-600 flex items-center justify-center text-white shadow-sm">
+              <i data-lucide="stethoscope" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="font-bold text-base sm:text-lg leading-tight text-navy-700 dark:text-white tracking-tight">MedSurge <span class="text-teal-600 dark:text-teal-400">Pro</span></div>
+              <div class="hidden sm:block text-[11px] text-slate-500 dark:text-slate-400 leading-none">AI Medical Learning &amp; Exam Platform</div>
+            </div>
+          </button>
+        </div>
+
+        <!-- Global Search -->
+        <div class="flex-1 max-w-md relative hidden md:block">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input id="globalSearchInput" type="text" placeholder="Search subjects, MCQs, one-liners, drugs, calculators..." class="w-full pl-9 pr-4 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-teal-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none transition" />
+          <div id="globalSearchDropdown" class="hidden absolute left-0 right-0 mt-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl max-h-96 overflow-y-auto z-50 p-2"></div>
+        </div>
+
+        <!-- Right Controls -->
+        <div class="flex items-center gap-2">
+          <button id="mobileSearchBtn" type="button" class="md:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Search">
+            <i data-lucide="search" class="w-5 h-5"></i>
+          </button>
+          <button id="studyToolsBtn" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-teal-50 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300 hover:bg-teal-100 dark:hover:bg-teal-900/60 transition">
+            <i data-lucide="wrench" class="w-3.5 h-3.5"></i> Study Tools
+          </button>
+          <button id="themeToggleBtn" type="button" class="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Toggle Dark Mode">
+            <i data-lucide="moon" class="w-5 h-5 dark:hidden"></i>
+            <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+          </button>
+          <button id="authHeaderBtn" type="button" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-navy-700 text-white hover:bg-navy-800 dark:bg-teal-600 dark:hover:bg-teal-700 transition">
+            <i data-lucide="user-circle" class="w-4 h-4"></i>
+            <span id="headerUserLabel">Guest</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Primary 10-Item Navigation -->
+      <nav id="desktopNav" class="hidden lg:block border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-navy-900">
+        <div class="max-w-7xl mx-auto px-5 flex items-center gap-1 overflow-x-auto scrollbar-thin py-1.5" id="navLinksContainer"></div>
+      </nav>
+    </header>
+
+    <!-- Mobile Drawer -->
+    <div id="mobileDrawer" class="hidden fixed inset-0 z-50 lg:hidden">
+      <div id="mobileDrawerBackdrop" class="fixed inset-0 bg-slate-900/60"></div>
+      <aside class="relative w-72 max-w-[85vw] h-full bg-white dark:bg-navy-900 border-r border-slate-200 dark:border-slate-800 p-4 overflow-y-auto flex flex-col gap-2">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+          <span class="font-bold text-navy-700 dark:text-white">MedSurge Pro</span>
+          <button id="closeMobileDrawerBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <div id="mobileNavLinks" class="flex flex-col gap-1 mt-2"></div>
+        <button id="mobileStudyToolsBtn" type="button" class="mt-2 flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium bg-teal-50 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300">
+          <i data-lucide="wrench" class="w-4 h-4"></i> Study Tools &amp; Calculators
+        </button>
+      </aside>
+    </div>
+
+    <!-- Main Content -->
+    <main id="mainContent" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-6"></main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-navy-900 py-5 px-4 text-xs text-slate-500 dark:text-slate-400">
+      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div>
+          <strong class="text-navy-700 dark:text-slate-200">MedSurge Pro</strong> — Educational Medical Learning Platform.
+          <span class="block sm:inline sm:ml-2">Disclaimer: For medical education only. Not a substitute for clinical judgment or patient-specific care.</span>
+        </div>
+        <div class="flex items-center gap-4">
+          <button id="footerToolsBtn" type="button" class="hover:text-teal-600 underline">Study Tools</button>
+          <button id="footerAdminBtn" type="button" class="hover:text-teal-600 underline">Admin Panel</button>
+          <button id="footerSubBtn" type="button" class="hover:text-teal-600 underline">Subscriptions</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Modal Container -->
+  <div id="modalRoot" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div id="modalCard" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5 sm:p-6"></div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastRoot" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <script>
+    // =========================================================================
+    // 1. PERSISTENCE & CORE STATE (Zero fabricated progress; real user records)
+    // =========================================================================
+    const STORAGE_KEY = 'medsurge_pro_state_v1';
+
+    const NAV_ITEMS = [
+      { id: 'home', label: 'Home', icon: 'home' },
+      { id: 'mbbs', label: 'MBBS', icon: 'graduation-cap' },
+      { id: 'fcps1', label: 'FCPS Part 1', icon: 'book-open-check' },
+      { id: 'postgrad', label: 'Postgraduate', icon: 'hospital' },
+      { id: 'ai', label: 'AI Tutor', icon: 'bot' },
+      { id: 'mcqs', label: 'MCQs', icon: 'check-square' },
+      { id: 'oneliners', label: 'One-Liners', icon: 'zap' },
+      { id: 'library', label: 'Medical Library', icon: 'library' },
+      { id: 'progress', label: 'My Progress', icon: 'bar-chart-3' },
+      { id: 'profile', label: 'Profile', icon: 'user' }
+    ];
+
+    const DEFAULT_CURRICULUM = {
+      mbbs: {
+        '1st Year MBBS': ['Anatomy', 'Physiology', 'Biochemistry'],
+        '2nd Year MBBS': ['Anatomy', 'Physiology', 'Biochemistry', 'Pathology Introduction', 'Pharmacology Introduction'],
+        '3rd Year MBBS': ['Pathology', 'Pharmacology', 'Forensic Medicine', 'Community Medicine'],
+        '4th Year MBBS': ['General Medicine', 'General Surgery', 'ENT', 'Ophthalmology', 'Special Pathology', 'Clinical Rotations'],
+        'Final Year MBBS': ['Medicine', 'Surgery', 'Obstetrics and Gynaecology', 'Paediatrics', 'Orthopaedics', 'Dermatology', 'Psychiatry', 'Radiology', 'Anaesthesia', 'Emergency Medicine']
+      },
+      fcps1: [
+        'Anatomy', 'Physiology', 'Biochemistry', 'Pathology',
+        'Pharmacology', 'Microbiology', 'Community Medicine', 'Behavioural Sciences'
+      ],
+      postgrad: {
+        'Surgery & Allied': [
+          'General Surgery', 'Orthopaedics', 'Neurosurgery', 'Urology',
+          'Plastic Surgery', 'Paediatric Surgery', 'Cardiothoracic Surgery', 'Vascular Surgery',
+          'ENT', 'Ophthalmology', 'Anaesthesia', 'Radiology'
+        ],
+        'Medicine & Allied': [
+          'General Medicine', 'Cardiology', 'Neurology', 'Gastroenterology',
+          'Nephrology', 'Pulmonology', 'Endocrinology', 'Dermatology',
+          'Psychiatry', 'Paediatrics', 'Oncology', 'Infectious Diseases'
+        ]
+      }
+    };
+
+    const DEFAULT_TOPICS = {
+      'Anatomy': [
+        {
+          id: 'anat-brachial',
+          title: 'Brachial Plexus & Nerve Injuries',
+          highYield: ['Roots C5–T1; trunks Superior, Middle, Inferior; divisions Anterior & Posterior.', 'Erb-Duchenne palsy (C5–C6): waiter\'s tip deformity.', 'Klumpke palsy (C8–T1): claw hand + possible Horner syndrome.', 'Long thoracic nerve (C5–C7) injury causes winged scapula.'],
+          notes: 'The brachial plexus originates from the anterior rami of C5–T1 spinal nerves. Roots pass between the anterior and middle scalene muscles. The upper trunk (C5–C6) gives off the suprascapular nerve and nerve to subclavius. Damage to Erb point causes loss of shoulder abduction (supraspinatus, deltoid), lateral rotation, and elbow flexion (biceps, brachialis).',
+          clinicalScenario: 'A newborn delivered after shoulder dystocia holds the right arm adducted, internally rotated, with forearm pronated and wrist flexed. Moro reflex is absent on the right, grasp reflex is intact. Diagnosis: Erb-Duchenne palsy (C5–C6).',
+          diagramSvg: '<svg viewBox="0 0 420 140" class="w-full max-w-md mx-auto"><rect x="10" y="15" width="70" height="110" rx="8" fill="#0f2942" opacity="0.1" stroke="#0d9488"/><text x="45" y="38" text-anchor="middle" font-size="11" fill="currentColor" font-weight="bold">Roots</text><text x="45" y="58" text-anchor="middle" font-size="10" fill="currentColor">C5, C6</text><text x="45" y="78" text-anchor="middle" font-size="10" fill="currentColor">C7</text><text x="45" y="98" text-anchor="middle" font-size="10" fill="currentColor">C8, T1</text><path d="M80 55 L140 55 M80 75 L140 75 M80 95 L140 95" stroke="#0d9488" stroke-width="2"/><rect x="140" y="25" width="75" height="90" rx="8" fill="#0d9488" opacity="0.1" stroke="#0d9488"/><text x="177" y="45" text-anchor="middle" font-size="11" fill="currentColor" font-weight="bold">Trunks</text><text x="177" y="65" text-anchor="middle" font-size="10" fill="currentColor">Upper</text><text x="177" y="82" text-anchor="middle" font-size="10" fill="currentColor">Middle</text><text x="177" y="99" text-anchor="middle" font-size="10" fill="currentColor">Lower</text><path d="M215 62 L270 50 M215 78 L270 78 M215 95 L270 105" stroke="#0f2942" stroke-width="2"/><rect x="270" y="25" width="135" height="90" rx="8" fill="#0f2942" opacity="0.1" stroke="#0f2942"/><text x="337" y="45" text-anchor="middle" font-size="11" fill="currentColor" font-weight="bold">Terminal Branches</text><text x="337" y="65" text-anchor="middle" font-size="10" fill="currentColor">Musculocutaneous, Axillary</text><text x="337" y="83" text-anchor="middle" font-size="10" fill="currentColor">Radial, Median</text><text x="337" y="101" text-anchor="middle" font-size="10" fill="currentColor">Ulnar</text></svg>',
+          source: 'Snell\'s Clinical Anatomy & Gray\'s Anatomy for Students'
+        },
+        {
+          id: 'anat-inguinal',
+          title: 'Inguinal Canal & Hernias',
+          highYield: ['Direct inguinal hernia: medial to inferior epigastric vessels (Hesselbach triangle).', 'Indirect inguinal hernia: lateral to inferior epigastric vessels, passes through deep ring.', 'Femoral hernia: below and lateral to pubic tubercle; highest strangulation risk.'],
+          notes: 'The inguinal canal runs from the deep inguinal ring (opening in transversalis fascia, mid-inguinal point) to the superficial inguinal ring (opening in external oblique aponeurosis). Roof: internal oblique and transversus abdominis arching fibres. Floor: inguinal and lacunar ligaments.',
+          clinicalScenario: 'A 62-year-old man presents with a reducible groin bulge medial to the inferior epigastric artery that rarely descends into the scrotum. Diagnosis: Direct inguinal hernia via weakened transversalis fascia in Hesselbach triangle.',
+          source: 'Bailey & Love\'s Short Practice of Surgery; Snell\'s Clinical Anatomy'
+        }
+      ],
+      'Physiology': [
+        {
+          id: 'phys-cardiac',
+          title: 'Cardiac Cycle & Pressure-Volume Loops',
+          highYield: ['S1 = closure of mitral and tricuspid valves (start of systole).', 'S2 = closure of aortic and pulmonary valves (end of systole).', 'Isovolumetric contraction: all valves closed, ventricular pressure rises rapidly.', 'Frank-Starling law: increased preload increases stroke volume.'],
+          notes: 'The cardiac cycle consists of ventricular filling, isovolumetric contraction, rapid/reduced ejection, and isovolumetric relaxation. Mean arterial pressure (MAP) ≈ DBP + 1/3(SBP - DBP). Ejection fraction (EF) = SV / EDV (normal 55–70%).',
+          clinicalScenario: 'An elderly patient with severe aortic stenosis develops a harsh crescendo-decrescendo systolic murmur radiating to the carotids and an S4 gallop due to decreased left ventricular compliance.',
+          source: 'Guyton and Hall Textbook of Medical Physiology'
+        }
+      ],
+      'Biochemistry': [
+        {
+          id: 'biochem-glycolysis',
+          title: 'Glycolysis & Rate-Limiting Enzymes',
+          highYield: ['Rate-limiting enzyme of glycolysis: Phosphofructokinase-1 (PFK-1).', 'PFK-1 is activated by AMP and Fructose-2,6-bisphosphate; inhibited by ATP and citrate.', 'Net ATP yield in aerobic glycolysis: 2 ATP + 2 NADH per glucose.'],
+          notes: 'Glycolysis occurs in the cytoplasm of all cells. Irreversible steps are catalyzed by Hexokinase/Glucokinase, PFK-1, and Pyruvate kinase. Mature RBCs lack mitochondria and rely solely on anaerobic glycolysis, producing lactate.',
+          clinicalScenario: 'A patient with pyruvate kinase deficiency presents with chronic hemolytic anemia due to impaired ATP generation in erythrocytes.',
+          source: 'Harper\'s Illustrated Biochemistry'
+        }
+      ],
+      'Pathology': [
+        {
+          id: 'path-inflammation',
+          title: 'Acute vs Chronic Inflammation & Mediators',
+          highYield: ['Neutrophils predominate in acute inflammation (first 6–24 hours).', 'Macrophages, lymphocytes, and plasma cells predominate in chronic inflammation.', 'Histamine causes immediate transient vasodilation and venular endothelial contraction.'],
+          notes: 'Acute inflammation involves vascular changes (vasodilation, increased permeability) and cellular events (margination, rolling via selectins, firm adhesion via integrins, transmigration via PECAM-1/CD31, chemotaxis via C5a, LTB4, IL-8).',
+          clinicalScenario: 'A child with recurrent bacterial infections without pus formation and delayed umbilical cord separation has Leukocyte Adhesion Deficiency Type 1 (CD18 integrin defect).',
+          source: 'Robbins & Cotran Pathologic Basis of Disease'
+        }
+      ],
+      'Pharmacology': [
+        {
+          id: 'pharm-autonomic',
+          title: 'Autonomic Pharmacology & Receptors',
+          highYield: ['Beta-1 receptors: heart (increase HR, contractility) and JG cells (increase renin).', 'Beta-2 receptors: bronchodilation, uterine relaxation, vasodilation in skeletal muscle.', 'Atropine blocks muscarinic receptors; used in symptomatic bradycardia and organophosphate poisoning.'],
+          notes: 'Sympathetic postganglionic fibers release norepinephrine (except sweat glands: acetylcholine). Muscarinic agonists (pilocarpine, bethanechol) cause SLUDGE symptoms; antimuscarinics cause mydriasis, dry mouth, urinary retention, and tachycardia.',
+          clinicalScenario: 'A farmer presents with pinpoint pupils, salivation, bronchorrhea, and bradycardia after pesticide exposure. Immediate management: Atropine (muscarinic antagonist) followed by Pralidoxime (cholinesterase regenerator).',
+          source: 'Katzung Basic & Clinical Pharmacology'
+        }
+      ],
+      'General Surgery': [
+        {
+          id: 'surg-appendicitis',
+          title: 'Acute Appendicitis & Alvarado Score',
+          highYield: ['Classic presentation: periumbilical pain migrating to right iliac fossa (McBurney point).', 'Alvarado (MANTRELS) score ≥7 strongly suggests acute appendicitis.', 'Most common cause in adults: fecalith; in children: lymphoid hyperplasia.'],
+          notes: 'Preoperative management includes NPO, IV crystalloids, analgesia, and broad-spectrum prophylactic antibiotics (e.g., cefazolin + metronidazole) prior to appendicectomy. Perforation presents with generalized peritonitis and high fever.',
+          clinicalScenario: 'A 22-year-old male has migratory RIF pain, anorexia, nausea, rebound tenderness, and WBC 14,500/mm³ with left shift (Alvarado 9). Management: Laparoscopic appendicectomy.',
+          source: 'Bailey & Love\'s Short Practice of Surgery'
+        },
+        {
+          id: 'surg-trauma',
+          title: 'ATLS Primary Survey & Shock Management',
+          highYield: ['ABCDE: Airway + C-spine, Breathing, Circulation + hemorrhage control, Disability, Exposure.', 'Class III hemorrhage (30–40% blood loss): tachycardia, hypotension, confusion.', 'FAST scan detects free fluid in pericardial, hepatorenal, splenorenal, and pelvic spaces.'],
+          notes: 'Resuscitation begins with warmed isotonic crystalloid and early balanced blood product transfusion (1:1:1 PRBC:FFP:platelets) in massive hemorrhage. Tension pneumothorax is a clinical diagnosis requiring immediate needle decompression followed by chest tube.',
+          clinicalScenario: 'A trauma patient arrives with hypotension, distended neck veins, absent breath sounds on the left, and tracheal deviation to the right. Immediate step: Needle thoracostomy (do not wait for chest X-ray).',
+          source: 'ATLS 10th Edition & Bailey & Love\'s Short Practice of Surgery'
+        }
+      ],
+      'General Medicine': [
+        {
+          id: 'med-acs',
+          title: 'Acute Coronary Syndrome (STEMI vs NSTEMI)',
+          highYield: ['STEMI: ST-elevation ≥1 mm in 2 contiguous limb leads (or ≥2 mm in V2–V3).', 'Primary PCI within 90–120 minutes is preferred over fibrinolysis.', 'MONA-B: Aspirin 300 mg chewed, P2Y12 inhibitor, anticoagulation, nitrates, beta-blocker (if no contraindication).'],
+          notes: 'Troponin I/T rises 3–4 hours after myocardial injury and remains elevated for 7–10 days. Inferior wall MI (II, III, aVF) is usually RCA; avoid nitrates if right ventricular infarction is suspected (hypotension, clear lungs, raised JVP).',
+          clinicalScenario: 'A 58-year-old smoker has 45 minutes of crushing substernal chest pain and ST elevations in leads V1–V4. Diagnosis: Anterior STEMI (LAD territory). Urgent primary PCI indicated.',
+          source: 'Harrison\'s Principles of Internal Medicine & Davidson\'s Principles and Practice of Medicine'
+        }
+      ]
+    };
+
+
+    const Q_COLLECTIONS = [
+      { id: 'MBBS_MCQs', label: 'MBBS MCQs', type: 'mcq', target: 100000 },
+      { id: 'MBBS_OneLiners', label: 'MBBS One-Liners', type: 'oneliner', target: 50000 },
+      { id: 'FCPS1_MCQs', label: 'FCPS Part 1 MCQs', type: 'mcq', target: 30000 },
+      { id: 'FCPS1_OneLiners', label: 'FCPS Part 1 One-Liners', type: 'oneliner', target: 20000 },
+      { id: 'FCPS2_MCQs', label: 'FCPS Part 2 MCQs', type: 'mcq', target: 20000 },
+      { id: 'FCPS2_OneLiners', label: 'FCPS Part 2 One-Liners', type: 'oneliner', target: 15000 },
+      { id: 'Postgraduate_Surgery_MCQs', label: 'Postgraduate Surgery MCQs', type: 'mcq', target: 20000 },
+      { id: 'Postgraduate_Surgery_OneLiners', label: 'Postgraduate Surgery One-Liners', type: 'oneliner', target: 15000 },
+      { id: 'Postgraduate_Medicine_MCQs', label: 'Postgraduate Medicine MCQs', type: 'mcq', target: 10000 },
+      { id: 'Postgraduate_Medicine_OneLiners', label: 'Postgraduate Medicine One-Liners', type: 'oneliner', target: 5000 },
+      { id: 'Allied_Specialties', label: 'Allied Specialties', type: 'mcq', target: 10000 }
+    ];
+
+    const MBBS_YEAR_TARGETS = [
+      { year: '1st Year MBBS', mcqTarget: 20000, olTarget: 10000 },
+      { year: '2nd Year MBBS', mcqTarget: 20000, olTarget: 10000 },
+      { year: '3rd Year MBBS', mcqTarget: 20000, olTarget: 10000 },
+      { year: '4th Year MBBS', mcqTarget: 20000, olTarget: 10000 },
+      { year: 'Final Year MBBS', mcqTarget: 20000, olTarget: 10000 }
+    ];
+
+    const DEFAULT_MCQS = [
+      {
+        id: 'MCQ-001',
+        subject: 'Anatomy',
+        topic: 'Brachial Plexus & Nerve Injuries',
+        category: 'MBBS / FCPS Part 1',
+        difficulty: 'Intermediate',
+        question: 'A 24-year-old man sustains a humeral shaft fracture at the spiral groove. Which clinical deficit is most likely to be present?',
+        options: [
+          'Loss of shoulder abduction from 15° to 90°',
+          'Wrist drop and loss of sensation over the first dorsal web space',
+          'Claw hand deformity with loss of sensation over the medial 1.5 digits',
+          'Ape thumb deformity with loss of thumb opposition',
+          'Winged scapula when pushing against a wall'
+        ],
+        correctIndex: 1,
+        explanation: 'The radial nerve runs in the spiral (radial) groove of the humerus. Injury here paralyzes the forearm extensors, causing wrist drop and sensory loss over the dorsal aspect of the first web space.',
+        incorrectExplanations: [
+          'Shoulder abduction 15°–90° is mediated by the deltoid (axillary nerve, surgical neck fracture).',
+          'Correct answer.',
+          'Claw hand and medial 1.5 digit sensory loss occur with ulnar nerve injury.',
+          'Ape thumb and loss of opposition occur with median nerve injury (e.g., supracondylar fracture).',
+          'Winged scapula is due to long thoracic nerve injury.'
+        ],
+        reference: 'Snell\'s Clinical Anatomy, Upper Limb'
+      },
+      {
+        id: 'MCQ-002',
+        subject: 'Physiology',
+        topic: 'Cardiac Cycle & Pressure-Volume Loops',
+        category: 'FCPS Part 1',
+        difficulty: 'FCPS standard',
+        question: 'During which phase of the cardiac cycle does the aortic valve open?',
+        options: [
+          'Atrial systole',
+          'End of isovolumetric contraction',
+          'Rapid ventricular filling',
+          'End of isovolumetric relaxation',
+          'Protodiastole'
+        ],
+        correctIndex: 1,
+        explanation: 'During isovolumetric contraction, left ventricular pressure rises steeply until it exceeds aortic diastolic pressure (~80 mmHg), opening the aortic valve and initiating ventricular ejection.',
+        incorrectExplanations: [
+          'Atrial systole completes ventricular filling while AV valves are open and semilunar valves are closed.',
+          'Correct answer.',
+          'During rapid filling, AV valves are open and semilunar valves are closed.',
+          'Isovolumetric relaxation ends when LV pressure falls below LA pressure, opening the mitral valve.',
+          'Protodiastole precedes aortic valve closure.'
+        ],
+        reference: 'Guyton and Hall Textbook of Medical Physiology'
+      },
+      {
+        id: 'MCQ-003',
+        subject: 'Biochemistry',
+        topic: 'Glycolysis & Rate-Limiting Enzymes',
+        category: 'MBBS / FCPS Part 1',
+        difficulty: 'Basic',
+        question: 'Which metabolite is the most potent allosteric activator of phosphofructokinase-1 (PFK-1) in hepatocytes?',
+        options: [
+          'Citrate',
+          'ATP',
+          'Fructose-2,6-bisphosphate',
+          'Glucose-6-phosphate',
+          'Acetyl-CoA'
+        ],
+        correctIndex: 2,
+        explanation: 'Fructose-2,6-bisphosphate (synthesized by PFK-2 under insulin stimulation) strongly activates PFK-1 and inhibits fructose-1,6-bisphosphatase, promoting glycolysis.',
+        incorrectExplanations: [
+          'Citrate inhibits PFK-1.',
+          'High ATP allosterically inhibits PFK-1.',
+          'Correct answer.',
+          'Glucose-6-phosphate inhibits hexokinase, not PFK-1.',
+          'Acetyl-CoA inhibits pyruvate dehydrogenase and activates pyruvate carboxylase.'
+        ],
+        reference: 'Harper\'s Illustrated Biochemistry'
+      },
+      {
+        id: 'MCQ-004',
+        subject: 'Pathology',
+        topic: 'Acute vs Chronic Inflammation & Mediators',
+        category: 'FCPS Part 1',
+        difficulty: 'Intermediate',
+        question: 'A 3-week-old neonate presents with delayed separation of the umbilical cord and recurrent skin abscesses without pus formation. Which molecule is most likely deficient?',
+        options: [
+          'P-selectin',
+          'CD18 (beta-2 integrin)',
+          'NADPH oxidase',
+          'Myeloperoxidase',
+          'C3 complement'
+        ],
+        correctIndex: 1,
+        explanation: 'Leukocyte Adhesion Deficiency Type 1 (LAD-1) is caused by a defect in CD18 (beta-2 integrin subunit), preventing firm adhesion of neutrophils to endothelium and resulting in absence of pus.',
+        incorrectExplanations: [
+          'P-selectin mediates rolling; LAD-2 involves sialyl-Lewis X.',
+          'Correct answer.',
+          'NADPH oxidase deficiency causes Chronic Granulomatous Disease (pus is present, catalase-positive infections).',
+          'Myeloperoxidase deficiency is usually asymptomatic or causes mild candidiasis.',
+          'C3 deficiency causes severe pyogenic infections with normal pus formation.'
+        ],
+        reference: 'Robbins & Cotran Pathologic Basis of Disease'
+      },
+      {
+        id: 'MCQ-005',
+        subject: 'Pharmacology',
+        topic: 'Autonomic Pharmacology & Receptors',
+        category: 'MBBS / FCPS Part 1',
+        difficulty: 'Intermediate',
+        question: 'Which drug is specifically contraindicated in a patient with acute decompensated asthma who presents with supraventricular tachycardia?',
+        options: [
+          'Adenosine',
+          'Verapamil',
+          'Propranolol',
+          'Diltiazem',
+          'Digoxin'
+        ],
+        correctIndex: 2,
+        explanation: 'Propranolol is a non-selective beta-blocker (beta-1 and beta-2). Blocking beta-2 receptors in bronchial smooth muscle precipitates severe bronchospasm in asthmatic patients.',
+        incorrectExplanations: [
+          'Adenosine can cause transient bronchospasm but is not a beta-blocker; however non-selective beta-blockers like propranolol are classically contraindicated.',
+          'Verapamil is a non-dihydropyridine calcium channel blocker safe in asthma.',
+          'Correct answer.',
+          'Diltiazem does not block beta-2 receptors.',
+          'Digoxin has no bronchoconstrictor effect.'
+        ],
+        reference: 'Katzung Basic & Clinical Pharmacology'
+      },
+      {
+        id: 'MCQ-006',
+        subject: 'General Surgery',
+        topic: 'ATLS Primary Survey & Shock Management',
+        category: 'Postgraduate / FCPS Part 2',
+        difficulty: 'Difficult',
+        question: 'A 30-year-old motorcyclist arrives after a high-speed collision with BP 78/45 mmHg, HR 136 bpm, distended neck veins, absent breath sounds on the right hemithorax, and tracheal deviation to the left. What is the immediate next step?',
+        options: [
+          'Obtain an urgent portable chest radiograph',
+          'Perform immediate needle decompression in the right 2nd/5th intercostal space',
+          'Perform a FAST ultrasound scan',
+          'Administer 2 L of warmed Ringer lactate',
+          'Order CT thorax with IV contrast'
+        ],
+        correctIndex: 1,
+        explanation: 'Tension pneumothorax is a clinical diagnosis requiring immediate needle decompression (4th/5th ICS anterior axillary line in adults per ATLS 10th ed., or 2nd ICS midclavicular line) followed by tube thoracostomy. Never delay for imaging.',
+        incorrectExplanations: [
+          'Waiting for a chest X-ray can be fatal in tension pneumothorax.',
+          'Correct answer.',
+          'FAST is part of Circulation after Airway and Breathing are secured.',
+          'Fluid resuscitation alone will not relieve obstructive shock from tension pneumothorax.',
+          'CT is contraindicated in hemodynamically unstable trauma patients.'
+        ],
+        reference: 'ATLS 10th Edition; Bailey & Love\'s Short Practice of Surgery'
+      },
+      {
+        id: 'MCQ-007',
+        subject: 'General Medicine',
+        topic: 'Acute Coronary Syndrome (STEMI vs NSTEMI)',
+        category: 'MBBS / Postgraduate',
+        difficulty: 'Difficult',
+        question: 'A 60-year-old man presents with inferior STEMI (ST elevation in leads II, III, aVF), BP 82/50 mmHg, clear lung fields, and elevated JVP. Which medication should be avoided?',
+        options: [
+          'Aspirin 300 mg',
+          'Clopidogrel 300 mg',
+          'Sublingual nitroglycerin',
+          'Intravenous normal saline bolus',
+          'Unfractionated heparin'
+        ],
+        correctIndex: 2,
+        explanation: 'Hypotension, clear lungs, and elevated JVP in an inferior STEMI indicate right ventricular infarction. RV output is preload-dependent; nitrates reduce preload and can cause severe refractory hypotension.',
+        incorrectExplanations: [
+          'Aspirin is mandatory in STEMI unless contraindicated.',
+          'Dual antiplatelet therapy is indicated.',
+          'Correct answer.',
+          'IV fluids are actually indicated to maintain RV preload.',
+          'Anticoagulation is part of standard STEMI management.'
+        ],
+        reference: 'Harrison\'s Principles of Internal Medicine'
+      },
+      {
+        id: 'MCQ-008',
+        subject: 'Anatomy',
+        topic: 'Inguinal Canal & Hernias',
+        category: 'MBBS / FCPS Part 1',
+        difficulty: 'FCPS standard',
+        question: 'Which anatomical boundary forms the medial border of Hesselbach (inguinal) triangle?',
+        options: [
+          'Inguinal ligament',
+          'Inferior epigastric vessels',
+          'Lateral border of rectus abdominis muscle',
+          'Conjoint tendon',
+          'Lacunar ligament'
+        ],
+        correctIndex: 2,
+        explanation: 'Hesselbach triangle is bounded medially by the lateral border of the rectus abdominis, laterally by the inferior epigastric vessels, and inferiorly by the inguinal ligament.',
+        incorrectExplanations: [
+          'The inguinal ligament forms the inferior border.',
+          'Inferior epigastric vessels form the lateral border.',
+          'Correct answer.',
+          'The conjoint tendon forms part of the posterior wall medially, not the triangle border.',
+          'The lacunar ligament forms the medial border of the femoral ring.'
+        ],
+        reference: 'Snell\'s Clinical Anatomy'
+      },
+      {
+        id: 'MCQ-009',
+        subject: 'General Surgery',
+        topic: 'Acute Appendicitis & Alvarado Score',
+        category: 'MBBS / Postgraduate',
+        difficulty: 'Intermediate',
+        question: 'In the Alvarado (MANTRELS) scoring system for acute appendicitis, which two features each carry 2 points?',
+        options: [
+          'Migration of pain and Anorexia',
+          'Right iliac fossa tenderness and Leukocytosis',
+          'Rebound tenderness and Elevated temperature',
+          'Nausea/vomiting and Shift to the left',
+          'Fever and Leukocytosis'
+        ],
+        correctIndex: 1,
+        explanation: 'In the 10-point Alvarado score, Right Iliac Fossa tenderness (2 points) and Leukocytosis >10,000/mm³ (2 points) are the two 2-point criteria; the remaining 6 criteria each carry 1 point.',
+        incorrectExplanations: [
+          'Migration (1) and Anorexia (1).',
+          'Correct answer.',
+          'Rebound tenderness (1) and Elevated temperature (1).',
+          'Nausea/vomiting (1) and Left shift (1).',
+          'Fever is 1 point.'
+        ],
+        reference: 'Bailey & Love\'s Short Practice of Surgery'
+      },
+      {
+        id: 'MCQ-010',
+        subject: 'Pharmacology',
+        topic: 'Autonomic Pharmacology & Receptors',
+        category: 'FCPS Part 1',
+        difficulty: 'Advanced postgraduate',
+        question: 'Why must pralidoxime (2-PAM) be administered early in organophosphate poisoning?',
+        options: [
+          'It directly blocks central muscarinic receptors',
+          'Aging of the phosphorylated acetylcholinesterase enzyme makes the bond irreversible',
+          'It enhances hepatic glucuronidation of organophosphates',
+          'It prevents atropine-induced tachycardia',
+          'It chelates free organophosphate molecules in plasma'
+        ],
+        correctIndex: 1,
+        explanation: 'Organophosphates phosphorylate acetylcholinesterase. Over time, loss of an alkyl group ("aging") permanently stabilizes the bond, rendering pralidoxime ineffective at regenerating the enzyme.',
+        incorrectExplanations: [
+          'Atropine blocks muscarinic receptors, not pralidoxime.',
+          'Correct answer.',
+          'Pralidoxime acts at the enzyme active site, not via hepatic metabolism.',
+          'It does not block atropine tachycardia.',
+          'It cleaves the phosphate-enzyme bond rather than chelating free toxin.'
+        ],
+        reference: 'Katzung Basic & Clinical Pharmacology'
+      },
+      {
+        id: 'MCQ-011',
+        collection: 'MBBS_MCQs',
+        academicLevel: '3rd Year MBBS',
+        subject: 'Community Medicine',
+        topic: 'Epidemiology & Study Designs',
+        subtopic: 'Case-Control vs Cohort',
+        questionType: 'Single Best Answer',
+        category: 'MBBS / FCPS Part 1',
+        difficulty: 'Moderate',
+        difficultyLevel: 2,
+        status: 'published',
+        question: 'Which measure of association is directly calculated in a case-control study of a rare disease?',
+        options: ['Relative risk (RR)', 'Attributable risk (AR)', 'Odds ratio (OR)', 'Incidence rate', 'Number needed to treat (NNT)'],
+        correctIndex: 2,
+        explanation: 'Case-control studies select participants based on outcome (disease vs no disease) and look backward for exposure; therefore, incidence cannot be measured directly and Odds Ratio (OR) is used.',
+        incorrectExplanations: ['Relative risk requires incidence from a cohort study.', 'Attributable risk requires incidence rates.', 'Correct answer.', 'Incidence requires following a disease-free cohort over time.', 'NNT is derived from absolute risk reduction in RCTs.'],
+        pearl: 'For rare diseases (prevalence <10%), the Odds Ratio closely approximates the Relative Risk.',
+        reference: 'Park\'s Textbook of Preventive and Social Medicine'
+      },
+      {
+        id: 'MCQ-012',
+        collection: 'MBBS_MCQs',
+        academicLevel: '3rd Year MBBS',
+        subject: 'Forensic Medicine',
+        topic: 'Thanatology & Postmortem Changes',
+        subtopic: 'Rigor Mortis',
+        questionType: 'Single Best Answer',
+        category: '3rd Year MBBS',
+        difficulty: 'Easy',
+        difficultyLevel: 1,
+        status: 'published',
+        question: 'What is the primary biochemical mechanism responsible for the onset of rigor mortis after death?',
+        options: ['Accumulation of lactic acid in sarcoplasm', 'Depletion of ATP preventing detachment of myosin from actin', 'Postmortem autolysis of sarcoplasmic reticulum', 'Rapid rise in intracellular potassium', 'Coagulation of muscle myoglobin'],
+        correctIndex: 1,
+        explanation: 'ATP is required to break the cross-bridges between actin and myosin heads. After death, ATP is depleted, locking actin and myosin in a stiff actomyosin complex until proteolysis (putrefaction) breaks it down.',
+        incorrectExplanations: ['Lactic acid lowers pH but is not the direct cause of cross-bridge locking.', 'Correct answer.', 'Autolysis eventually resolves rigor mortis.', 'Potassium shifts do not cause rigor.', 'Myoglobin does not coagulate to cause stiffness.'],
+        pearl: 'Rigor mortis typically starts in involuntary muscles (heart) and small muscles of the face/eyelids before spreading.',
+        reference: 'Parikh\'s Textbook of Medical Jurisprudence and Toxicology'
+      },
+      {
+        id: 'MCQ-013',
+        collection: 'MBBS_MCQs',
+        academicLevel: '4th Year MBBS',
+        subject: 'Ophthalmology',
+        topic: 'Glaucoma',
+        subtopic: 'Acute Angle-Closure Glaucoma',
+        questionType: 'Clinical Scenario',
+        category: '4th Year MBBS',
+        difficulty: 'Moderate',
+        difficultyLevel: 2,
+        status: 'published',
+        question: 'A 62-year-old hypermetropic woman develops severe unilateral eye pain, halos around lights, nausea, a mid-dilated non-reactive pupil, and a stony-hard globe after entering a dark cinema. Which drug is CONTRAINDICATED?',
+        options: ['Intravenous acetazolamide', 'Topical pilocarpine', 'Topical timolol', 'Topical atropine', 'Intravenous mannitol'],
+        correctIndex: 3,
+        explanation: 'This is acute angle-closure glaucoma precipitated by pupillary dilatation in dim light. Atropine is a mydriatic/cycloplegic that worsens pupillary block and further narrows the iridocorneal angle.',
+        incorrectExplanations: ['Acetazolamide rapidly reduces aqueous humor production.', 'Pilocarpine constricts the pupil to open the angle once IOP is lowered.', 'Timolol reduces aqueous secretion.', 'Correct answer — atropine is contraindicated.', 'Mannitol reduces vitreous volume hyperosmotically.'],
+        pearl: 'Hypermetropia (short axial length, shallow anterior chamber) is the classic anatomical risk factor for angle-closure glaucoma.',
+        reference: 'Kanski\'s Clinical Ophthalmology'
+      },
+      {
+        id: 'MCQ-014',
+        collection: 'MBBS_MCQs',
+        academicLevel: '4th Year MBBS',
+        subject: 'ENT',
+        topic: 'Epistaxis & Nasal Anatomy',
+        subtopic: 'Little Area',
+        questionType: 'Anatomy / Applied',
+        category: '4th Year MBBS',
+        difficulty: 'Easy',
+        difficultyLevel: 1,
+        status: 'published',
+        question: 'Which artery does NOT contribute to Kiesselbach plexus (Little area) on the anterior nasal septum?',
+        options: ['Sphenopalatine artery', 'Anterior ethmoidal artery', 'Superior labial artery', 'Greater palatine artery', 'Posterior ethmoidal artery'],
+        correctIndex: 4,
+        explanation: 'Kiesselbach plexus is formed by four arteries: sphenopalatine, anterior ethmoidal, greater palatine, and septal branch of the superior labial artery. The posterior ethmoidal artery supplies the posterior-superior septum.',
+        incorrectExplanations: ['Sphenopalatine is a major contributor.', 'Anterior ethmoidal supplies the anterosuperior part.', 'Superior labial supplies the anteroinferior part.', 'Greater palatine enters via the incisive canal.', 'Correct answer.'],
+        pearl: 'Anterior epistaxis (>90% of cases) arises from Little area; posterior epistaxis arises from Woodruff plexus.',
+        reference: 'Dhingra Diseases of Ear, Nose and Throat'
+      },
+      {
+        id: 'MCQ-015',
+        collection: 'MBBS_MCQs',
+        academicLevel: 'Final Year MBBS',
+        subject: 'Obstetrics and Gynaecology',
+        topic: 'Hypertensive Disorders of Pregnancy',
+        subtopic: 'Eclampsia',
+        questionType: 'Management-Based',
+        category: 'Final Year MBBS / FCPS Part 2',
+        difficulty: 'Difficult',
+        difficultyLevel: 3,
+        status: 'published',
+        question: 'A 28-year-old primigravida at 35 weeks gestation develops generalized tonic-clonic seizures with BP 170/110 mmHg and 3+ proteinuria. After securing the airway, what is the drug of choice to control and prevent further seizures?',
+        options: ['Intravenous diazepam', 'Intravenous phenytoin', 'Intravenous magnesium sulfate', 'Intravenous labetalol', 'Intravenous hydralazine'],
+        correctIndex: 2,
+        explanation: 'Magnesium sulfate (Pritchard or Zuspan regimen) is the gold-standard drug of choice for seizure prophylaxis and treatment in eclampsia/severe preeclampsia.',
+        incorrectExplanations: ['Diazepam is inferior to MgSO4 and causes neonatal respiratory depression.', 'Phenytoin is less effective than MgSO4 in eclampsia.', 'Correct answer.', 'Labetalol controls severe hypertension, not seizures.', 'Hydralazine is an antihypertensive, not an anticonvulsant.'],
+        pearl: 'Monitor patellar reflexes, respiratory rate (≥16/min), and urine output (≥25–30 mL/hr) during MgSO4 therapy; antidote is IV Calcium Gluconate.',
+        reference: 'Ten Teachers: Obstetrics & Gynaecology'
+      },
+      {
+        id: 'MCQ-016',
+        collection: 'MBBS_MCQs',
+        academicLevel: 'Final Year MBBS',
+        subject: 'Paediatrics',
+        topic: 'Neonatal Resuscitation & Jaundice',
+        subtopic: 'Pathological Jaundice',
+        questionType: 'Clinical Scenario',
+        category: 'Final Year MBBS',
+        difficulty: 'Moderate',
+        difficultyLevel: 2,
+        status: 'published',
+        question: 'A term newborn develops visible jaundice at 10 hours of life with total serum bilirubin 11 mg/dL (predominantly unconjugated) and positive direct Coombs test. What is the most likely diagnosis?',
+        options: ['Physiological jaundice', 'Breast milk jaundice', 'Hemolytic disease of the newborn (ABO/Rh incompatibility)', 'Biliary atresia', 'Crigler-Najjar syndrome type II'],
+        correctIndex: 2,
+        explanation: 'Jaundice appearing within the first 24 hours of life is always pathological. A positive direct Coombs test confirms immune-mediated hemolysis (Rh or ABO incompatibility).',
+        incorrectExplanations: ['Physiological jaundice appears after 24 hours (day 2–3).', 'Breast milk jaundice appears after day 5–7.', 'Correct answer.', 'Biliary atresia causes conjugated hyperbilirubinemia after 2 weeks.', 'Crigler-Najjar is non-hemolytic (Coombs negative).'],
+        pearl: 'Any jaundice in the first 24 hours of life is pathological until proven otherwise.',
+        reference: 'Nelson Textbook of Pediatrics'
+      },
+      {
+        id: 'MCQ-017',
+        collection: 'FCPS2_MCQs',
+        academicLevel: 'FCPS Part 2',
+        subject: 'General Surgery',
+        topic: 'Hepatobiliary Surgery',
+        subtopic: 'Bile Duct Injury & Strasberg',
+        questionType: 'Operative Surgery',
+        category: 'FCPS Part 2 / PG Surgery',
+        difficulty: 'Very Difficult',
+        difficultyLevel: 4,
+        status: 'published',
+        question: 'During laparoscopic cholecystectomy, complete transection of the common hepatic duct >2 cm from the confluence is recognized intraoperatively by an experienced hepatobiliary surgeon. What is the definitive repair of choice?',
+        options: ['Primary end-to-end ductal anastomosis over a T-tube', 'Roux-en-Y hepaticojejunostomy', 'Choledochoduodenostomy', 'Endoscopic biliary stenting alone', 'Ligation of the proximal duct and external drainage'],
+        correctIndex: 1,
+        explanation: 'Complete transection of the common hepatic/bile duct (Strasberg E) has high stricture rates with end-to-end repair due to ischemia. Tension-free mucosa-to-mucosa Roux-en-Y hepaticojejunostomy is the gold standard.',
+        incorrectExplanations: ['End-to-end anastomosis has unacceptable stricture rates in complete transection.', 'Correct answer.', 'Choledochoduodenostomy is unsuitable for high hepatic duct injuries.', 'ERCP stenting cannot bridge a complete transection.', 'External drainage is only a temporizing bridge if HPB expertise is unavailable.'],
+        pearl: 'The Critical View of Safety (CVS) is the key preventive strategy against bile duct injury during laparoscopic cholecystectomy.',
+        reference: 'Bailey & Love\'s Short Practice of Surgery; Sabiston Textbook of Surgery'
+      },
+      {
+        id: 'MCQ-018',
+        collection: 'Postgraduate_Surgery_MCQs',
+        academicLevel: 'Postgraduate Surgery',
+        subject: 'Neurosurgery',
+        topic: 'Head Trauma & Intracranial Hematomas',
+        subtopic: 'Extradural Hematoma',
+        questionType: 'Investigation-Based',
+        category: 'Postgraduate Surgery',
+        difficulty: 'Difficult',
+        difficultyLevel: 3,
+        status: 'published',
+        question: 'A 26-year-old man is struck in the temporal region, briefly loses consciousness, regains full alertness for 2 hours, and then deteriorates to GCS 7 with a fixed dilated ipsilateral pupil. Non-contrast CT head shows a hyperdense biconvex (lentiform) collection not crossing suture lines. Which vessel is most likely injured?',
+        options: ['Bridging cortical veins', 'Middle meningeal artery', 'Anterior cerebral artery', 'Superior sagittal sinus', 'Internal carotid artery'],
+        correctIndex: 1,
+        explanation: 'A lucid interval followed by rapid deterioration and a biconvex/lentiform hematoma limited by cranial sutures is classic for acute extradural (epidural) hematoma, most commonly from tearing of the middle meningeal artery at the pterion.',
+        incorrectExplanations: ['Bridging veins cause crescent-shaped subdural hematomas that cross suture lines.', 'Correct answer.', 'ACA injury causes focal infarction.', 'Venous sinus injury is less common than MMA in temporal fractures.', 'ICA injury typically causes cavernous sinus fistula or massive stroke.'],
+        pearl: 'Extradural = biconvex, respects sutures; Subdural = crescent-shaped, crosses sutures.',
+        reference: 'Greenberg\'s Handbook of Neurosurgery; ATLS'
+      },
+      {
+        id: 'MCQ-019',
+        collection: 'Postgraduate_Medicine_MCQs',
+        academicLevel: 'Postgraduate Medicine',
+        subject: 'Nephrology',
+        topic: 'Acid-Base & Electrolytes',
+        subtopic: 'High Anion Gap Metabolic Acidosis',
+        questionType: 'Clinical Scenario',
+        category: 'Postgraduate Medicine / FCPS Part 2',
+        difficulty: 'Very Difficult',
+        difficultyLevel: 4,
+        status: 'published',
+        question: 'A 22-year-old man with type 1 diabetes presents with Kussmaul breathing, abdominal pain, Na+ 132 mEq/L, K+ 5.2 mEq/L, Cl- 96 mEq/L, HCO3- 10 mEq/L, and glucose 540 mg/dL. What is his calculated serum anion gap and immediate priority in management?',
+        options: ['Anion gap 16; give IV sodium bicarbonate immediately', 'Anion gap 26; start IV 0.9% normal saline resuscitation before insulin', 'Anion gap 26; start IV insulin bolus before fluids', 'Anion gap 12; give oral rehydration', 'Anion gap 36; give IV potassium chloride 40 mEq bolus'],
+        correctIndex: 1,
+        explanation: 'Anion gap = Na - (Cl + HCO3) = 132 - (96 + 10) = 26 mEq/L (high anion gap metabolic acidosis from DKA). Initial priority in DKA is isotonic IV fluid resuscitation (0.9% NaCl) to restore intravascular volume and tissue perfusion before starting fixed-rate IV insulin.',
+        incorrectExplanations: ['AG is 26, and bicarbonate is avoided unless pH <6.9.', 'Correct answer.', 'Insulin before fluids can worsen hypovolemic shock.', 'AG is 26, not 12.', 'Serum K+ is 5.2; potassium is added once K+ <5.3 and urine output is established, never as a rapid bolus.'],
+        pearl: 'Total body potassium is depleted in DKA even when initial serum K+ is normal or mildly elevated due to insulin deficiency and acidosis.',
+        reference: 'Harrison\'s Principles of Internal Medicine'
+      },
+      {
+        id: 'MCQ-020',
+        collection: 'FCPS1_MCQs',
+        academicLevel: 'FCPS Part 1',
+        subject: 'Microbiology',
+        topic: 'Bacteriology & Toxins',
+        subtopic: 'Exotoxins',
+        questionType: 'Single Best Answer',
+        category: 'FCPS Part 1',
+        difficulty: 'Difficult',
+        difficultyLevel: 3,
+        status: 'published',
+        question: 'Which bacterial exotoxin acts by ADP-ribosylating Elongation Factor-2 (EF-2), thereby halting host protein synthesis?',
+        options: ['Cholera toxin', 'Pertussis toxin', 'Diphtheria toxin', 'Tetanus toxin', 'Shiga toxin'],
+        correctIndex: 2,
+        explanation: 'Corynebacterium diphtheriae exotoxin (and Pseudomonas exotoxin A) inactivates EF-2 via ADP-ribosylation, inhibiting protein synthesis and causing cell death (pseudomembrane formation).',
+        incorrectExplanations: ['Cholera toxin ADP-ribosylates Gs alpha, raising cAMP.', 'Pertussis toxin ADP-ribosylates Gi alpha, raising cAMP.', 'Correct answer.', 'Tetanospasmin cleaves synaptobrevin to block GABA/glycine release.', 'Shiga toxin inactivates the 60S ribosomal subunit.'],
+        pearl: 'Both Diphtheria toxin and Pseudomonas exotoxin A share the exact same mechanism: inactivation of EF-2.',
+        reference: 'Levinson Review of Medical Microbiology and Immunology'
+      }
+
+    ];
+
+    const DEFAULT_ONELINERS = [
+      { id: 'OL-001', subject: 'Anatomy', topic: 'Upper Limb', fact: 'Most common nerve injured in mid-shaft humeral fracture: Radial nerve (causes wrist drop).' },
+      { id: 'OL-002', subject: 'Anatomy', topic: 'Thorax', fact: 'Thoracic duct crosses from right to left at the level of T5 vertebra and drains into the left venous angle.' },
+      { id: 'OL-003', subject: 'Physiology', topic: 'Cardiovascular', fact: 'Coronary blood flow to the left ventricle occurs predominantly during diastole.' },
+      { id: 'OL-004', subject: 'Pathology', topic: 'General', fact: 'Psammoma bodies are seen in: Papillary thyroid carcinoma, Serous cystadenocarcinoma of ovary, Meningioma, and Mesothelioma.' },
+      { id: 'OL-005', subject: 'Pharmacology', topic: 'Autonomic', fact: 'Antidote for beta-blocker overdose: Glucagon (increases cAMP independent of beta receptors).' },
+      { id: 'OL-006', subject: 'General Surgery', topic: 'Hepatobiliary', fact: 'Charcot triad (fever, jaundice, RUQ pain) indicates acute cholangitis; adding hypotension and confusion forms Reynolds pentad.' },
+      { id: 'OL-007', subject: 'General Medicine', topic: 'Cardiology', fact: 'Beck triad of cardiac tamponade: Hypotension, muffled heart sounds, and raised JVP.' },
+      { id: 'OL-008', subject: 'Biochemistry', topic: 'Metabolism', fact: 'Rate-limiting enzyme of heme synthesis: ALA synthase (requires Vitamin B6 as cofactor).' },
+      { id: 'OL-009', subject: 'Microbiology', topic: 'Bacteriology', fact: 'Most common cause of osteomyelitis in sickle cell disease: Salmonella species (overall most common: S. aureus).' },
+      { id: 'OL-010', subject: 'General Surgery', topic: 'Trauma', fact: 'Parkland formula for burns: 4 mL × body weight (kg) × %TBSA burned (half in first 8 hours from time of burn).' },
+      { id: 'OL-011', collection: 'FCPS1_OneLiners', academicLevel: 'FCPS Part 1', subject: 'Anatomy', topic: 'Head & Neck', fact: 'Only muscle that abducts the vocal cords: Posterior cricoarytenoid (supplied by recurrent laryngeal nerve).', pearl: 'Bilateral RLN injury causes airway obstruction because vocal cords adopt a paramedian position.', reference: 'Snell\'s Clinical Anatomy', difficultyLevel: 2, status: 'published' },
+      { id: 'OL-012', collection: 'FCPS1_OneLiners', academicLevel: 'FCPS Part 1', subject: 'Physiology', topic: 'Renal', fact: 'Normal Glomerular Filtration Rate (GFR) in a healthy 70 kg adult: ~125 mL/min (180 L/day).', pearl: 'Inulin clearance is the gold-standard experimental marker for GFR.', reference: 'Guyton and Hall Physiology', difficultyLevel: 1, status: 'published' },
+      { id: 'OL-013', collection: 'MBBS_OneLiners', academicLevel: '3rd Year MBBS', subject: 'Community Medicine', topic: 'Screening', fact: 'Sensitivity = True Positives / (True Positives + False Negatives); high sensitivity rules OUT disease (SnNout).', pearl: 'Specificity rules IN disease (SpPin).', reference: 'Park\'s Preventive and Social Medicine', difficultyLevel: 2, status: 'published' },
+      { id: 'OL-014', collection: 'MBBS_OneLiners', academicLevel: 'Final Year MBBS', subject: 'Obstetrics and Gynaecology', topic: 'Obstetric Emergencies', fact: 'Most common cause of postpartum hemorrhage (PPH): Uterine atony (~70–80% of cases).', pearl: 'First-line management includes bimanual uterine massage and IV oxytocin.', reference: 'Ten Teachers Obstetrics', difficultyLevel: 2, status: 'published' },
+      { id: 'OL-015', collection: 'Postgraduate_Surgery_OneLiners', academicLevel: 'Postgraduate Surgery', subject: 'General Surgery', topic: 'Colorectal', fact: 'Investigation of choice for staging rectal carcinoma locally: Pelvic MRI (assesses circumferential resection margin).', pearl: 'Endorectal ultrasound is useful for early T1/T2 lesions.', reference: 'Bailey & Love\'s Short Practice of Surgery', difficultyLevel: 4, status: 'published' },
+      { id: 'OL-016', collection: 'Postgraduate_Medicine_OneLiners', academicLevel: 'Postgraduate Medicine', subject: 'Pulmonology', topic: 'Thromboembolism', fact: 'Investigation of choice for stable suspected pulmonary embolism: CT pulmonary angiography (CTPA) in an appropriate clinical setting.', pearl: 'Use Wells score and D-dimer to risk-stratify low-probability patients first.', reference: 'Harrison\'s Internal Medicine', difficultyLevel: 3, status: 'published' }
+
+    ];
+
+    const DEFAULT_LIBRARY = [
+      { title: 'Bailey & Love\'s Short Practice of Surgery', specialty: 'Surgery', edition: '28th Ed. Reference Guide', summary: 'Core surgical principles, trauma/ATLS, GI surgery, hepatobiliary, vascular, and perioperative care.' },
+      { title: 'Gray\'s Anatomy for Students & Snell\'s Clinical Anatomy', specialty: 'Anatomy', edition: 'Standard Reference', summary: 'Regional anatomy, neurovascular relations, dermatomes, myotomes, and surgical landmarks.' },
+      { title: 'Guyton and Hall Textbook of Medical Physiology', specialty: 'Physiology', edition: '14th Ed. Reference Guide', summary: 'Membrane potentials, cardiovascular hemodynamics, respiratory mechanics, renal clearance, and endocrine axes.' },
+      { title: 'Robbins & Cotran Pathologic Basis of Disease', specialty: 'Pathology', edition: '10th Ed. Reference Guide', summary: 'Cell injury, inflammation, neoplasia, hemodynamic disorders, and systemic pathology.' },
+      { title: 'Harrison\'s Principles of Internal Medicine', specialty: 'Medicine', edition: '21st Ed. Reference Guide', summary: 'Evidence-based internal medicine, acute coronary syndromes, sepsis, nephrology, and neurology.' },
+      { title: 'Davidson\'s Principles and Practice of Medicine', specialty: 'Medicine', edition: '24th Ed. Reference Guide', summary: 'Concise clinical medicine tailored for MBBS finals and MRCP/FCPS foundations.' },
+      { title: 'Ten Teachers: Obstetrics & Gynaecology', specialty: 'OB/GYN', edition: '20th Ed. Reference Guide', summary: 'Antenatal care, labor management, obstetric emergencies, and gynecological oncology.' },
+      { title: 'CPSP & KMU/UHS Examination Blueprints', specialty: 'Examinations', edition: 'Curriculum Index', summary: 'Structured syllabus mapping for FCPS Part 1, IMM, FCPS Part 2, and university MBBS professional exams.' }
+    ];
+
+    const DEFAULT_FLASHCARDS = [
+      { id: 'FC-01', subject: 'Anatomy', front: 'Boundaries of Calot Triangle (Surgical)?', back: 'Inferior: Cystic duct | Medial: Common hepatic duct | Superior: Inferior surface of liver. Contains cystic artery.' },
+      { id: 'FC-02', subject: 'General Medicine', front: 'CURB-65 Criteria for Pneumonia?', back: 'Confusion, Urea >7 mmol/L, Respiratory rate ≥30/min, BP <90/60 mmHg, Age ≥65 years (1 point each).' },
+      { id: 'FC-03', subject: 'Pharmacology', front: 'Specific Antidote for Heparin vs Warfarin?', back: 'Heparin: Protamine sulfate. Warfarin: Vitamin K (slow) + PCC / FFP (immediate reversal).' },
+      { id: 'FC-04', subject: 'General Surgery', front: 'Ranson Criteria at Admission (Non-gallstone pancreatitis)?', back: 'Age >55, WBC >16,000, Glucose >200 mg/dL, LDH >350 U/L, AST >250 U/L.' }
+    ];
+
+    const DEFAULT_POSTGRAD_CASES = [
+      {
+        id: 'PG-CASE-01',
+        specialty: 'General Surgery',
+        type: 'Long Case / OSCE',
+        title: 'Obstructive Jaundice (Carcinoma Head of Pancreas vs Choledocholithiasis)',
+        history: 'Ask about painless progressive jaundice vs colicky RUQ pain, pale stools, dark urine, pruritus, weight loss, anorexia, and prior biliary colic.',
+        examination: 'Look for icterus, scratch marks, cachexia, Courvoisier sign (palpable non-tender gallbladder in malignant obstruction), and hepatomegaly.',
+        investigations: 'LFTs (elevated ALP, GGT, conjugated bilirubin), Ultrasound abdomen (CBD dilatation), Triphasic CT pancreas (staging/resectability), CA 19-9.',
+        management: 'Resectable head mass: Pancreaticoduodenectomy (Whipple procedure). Unresectable: ERCP metallic stenting + palliative chemotherapy.',
+        vivaQuestions: ['State Courvoisier Law and its exceptions.', 'What are the boundaries of the triangle of Calot?', 'List 3 major complications after Whipple procedure (pancreatic fistula, delayed gastric emptying, hemorrhage).']
+      },
+      {
+        id: 'PG-CASE-02',
+        specialty: 'General Medicine',
+        type: 'Short Case / Viva',
+        title: 'Decompensated Chronic Liver Disease (CLD) with Ascites',
+        history: 'Assess viral hepatitis risk factors, alcohol history, hematemesis/melena, altered sensorium (encephalopathy), fever, and abdominal pain (SBP).',
+        examination: 'Spider nevi, palmar erythema, gynecomastia, flapping tremor (asterixis), shifting dullness, splenomegaly, caput medusae.',
+        investigations: 'Diagnostic paracentesis (SAAG ≥1.1 g/dL indicates portal hypertension; PMN ≥250/mm³ = Spontaneous Bacterial Peritonitis), LFTs, PT/INR, Albumin, Child-Pugh & MELD scores.',
+        management: 'Salt restriction, spironolactone + furosemide, therapeutic paracentesis with albumin, lactulose for encephalopathy, IV ceftriaxone for SBP.',
+        vivaQuestions: ['Calculate Child-Pugh score parameters.', 'What is the SAAG cutoff for portal hypertension?', 'Management of acute variceal bleed (terlipressin/octreotide + EVL).']
+      }
+    ];
+
+    function loadInitialState() {
+      const base = {
+        activeTab: 'home',
+        darkMode: false,
+        user: {
+          loggedIn: false,
+          name: 'Guest Learner',
+          email: '',
+          role: 'student', // student | teacher | premium | admin
+          level: '4th Year MBBS',
+          dailyTarget: 20,
+          plan: 'Free'
+        },
+        subjects: DEFAULT_CURRICULUM,
+        topics: DEFAULT_TOPICS,
+        mcqs: DEFAULT_MCQS,
+        oneLiners: DEFAULT_ONELINERS,
+        library: DEFAULT_LIBRARY,
+        flashcards: DEFAULT_FLASHCARDS,
+        postgradCases: DEFAULT_POSTGRAD_CASES,
+        // Real user activity records (start empty until user acts!)
+        userAnswers: [], // { mcqId, subject, topic, selectedIndex, correct, timestamp }
+        examAttempts: [], // { id, title, total, correct, scorePct, durationSec, timestamp }
+        bookmarks: { mcqs: [], oneLiners: [], topics: [] },
+        reportedMcqs: [], // { mcqId, reason, timestamp }
+        notes: [], // { id, title, subject, content, updatedAt }
+        logbook: [], // { id, date, procedure, role, specialty, outcome }
+        flashcardStats: {}, // { fcId: { box, nextReview } }
+        studySessions: [], // { minutes, timestamp }
+        searchHistory: [],
+        aiMessages: [
+          {
+            role: 'assistant',
+            mode: 'MBBS Tutor',
+            text: 'Welcome to MedSurge Pro AI Tutor. Select a tutor mode above and ask about any medical topic, request an educational clinical case, compare two diseases, or generate practice MCQs from our curriculum.\n\nDisclaimer: Educational use only — not a substitute for clinical judgment or patient-specific care.'
+          }
+        ],
+        uploadedDocs: [], // { name, content }
+        pendingQuestions: [], // { id, type: 'mcq'|'oneliner', collection, academicLevel, subject, topic, difficultyLevel, status: 'generated'|'reviewed'|'approved', ... }
+        generationHistory: [], // { timestamp, collection, type, requested, generated, duplicatesBlocked }
+        duplicatesBlocked: 0,
+        unfinishedExam: null // persisted unfinished exam state
+      };
+
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return { ...base, ...parsed, user: { ...base.user, ...(parsed.user || {}) }, bookmarks: { ...base.bookmarks, ...(parsed.bookmarks || {}) } };
+        }
+      } catch (e) { /* ignore storage errors */ }
+      base.mcqs = base.mcqs.map(m => ({
+        collection: m.collection || (m.category && m.category.includes('FCPS') ? 'FCPS1_MCQs' : 'MBBS_MCQs'),
+        academicLevel: m.academicLevel || m.category || 'MBBS',
+        difficultyLevel: m.difficultyLevel || (m.difficulty === 'Basic' ? 1 : m.difficulty === 'Intermediate' ? 2 : m.difficulty === 'Difficult' ? 3 : 4),
+        questionType: m.questionType || 'Single Best Answer',
+        pearl: m.pearl || 'Focus on core pathophysiology and clinical reasoning.',
+        status: m.status || 'published',
+        ...m
+      }));
+      base.oneLiners = base.oneLiners.map(o => ({
+        collection: o.collection || 'MBBS_OneLiners',
+        academicLevel: o.academicLevel || 'MBBS / FCPS',
+        difficultyLevel: o.difficultyLevel || 2,
+        pearl: o.pearl || '',
+        reference: o.reference || 'Standard Medical Reference',
+        status: o.status || 'published',
+        ...o
+      }));
+      return base;
+    }
+
+    let state = loadInitialState();
+    let uiState = {
+      mbbsYear: '1st Year MBBS',
+      mbbsSubject: 'Anatomy',
+      fcpsSubject: 'Anatomy',
+      pgCategory: 'Surgery & Allied',
+      pgSpecialty: 'General Surgery',
+      mcqFilterCollection: 'All',
+      mcqFilterSubject: 'All',
+      mcqFilterDifficulty: 'All',
+      mcqMode: 'practice', // practice | exam | review | flashcard
+      lastExamReport: null,
+      mcqIndex: 0,
+      mcqSelected: null,
+      mcqShowAnswer: false,
+      examConfig: { count: 5, timeMin: 10, negativeMarking: false, subject: 'All' },
+      activeExam: null, // { questions, answers: {}, startTime, remainingSec, timerId }
+      oneLinerSubject: 'All',
+      oneLinerRapidMode: false,
+      oneLinerRapidIndex: 0,
+      aiMode: 'MBBS Tutor',
+      adminTab: 'content',
+      pomodoro: { seconds: 25 * 60, running: false, timerId: null },
+      activeChart: null
+    };
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) { /* ignore quota/sandbox restrictions */ }
+    }
+
+    // =========================================================================
+    // 2. UTILITIES (Toasts, Modals, Escaping, Analytics)
+    // =========================================================================
+    function esc(str) {
+      return String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function showToast(msg, type = 'info') {
+      const root = document.getElementById('toastRoot');
+      const colors = {
+        info: 'bg-navy-800 text-white border-navy-700',
+        success: 'bg-teal-600 text-white border-teal-500',
+        warn: 'bg-amber-600 text-white border-amber-500',
+        error: 'bg-rose-600 text-white border-rose-500'
+      };
+      const el = document.createElement('div');
+      el.className = `px-4 py-3 rounded-xl shadow-lg border text-sm font-medium flex items-center justify-between gap-3 ${colors[type] || colors.info}`;
+      el.innerHTML = `<span>${esc(msg)}</span><button type="button" class="opacity-80 hover:opacity-100">&times;</button>`;
+      el.querySelector('button').addEventListener('click', () => el.remove());
+      root.appendChild(el);
+      setTimeout(() => el.remove(), 3800);
+    }
+
+    function openModal(html) {
+      const root = document.getElementById('modalRoot');
+      const card = document.getElementById('modalCard');
+      card.innerHTML = html;
+      root.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      document.getElementById('modalRoot').classList.add('hidden');
+    }
+
+    function computeStats() {
+      const totalAttempted = state.userAnswers.length;
+      const correctCount = state.userAnswers.filter(a => a.correct).length;
+      const accuracy = totalAttempted > 0 ? Math.round((correctCount / totalAttempted) * 100) : 0;
+
+      const bySubject = {};
+      state.userAnswers.forEach(a => {
+        if (!bySubject[a.subject]) bySubject[a.subject] = { total: 0, correct: 0 };
+        bySubject[a.subject].total += 1;
+        if (a.correct) bySubject[a.subject].correct += 1;
+      });
+
+      const weakSubjects = Object.entries(bySubject)
+        .map(([subj, d]) => ({ subject: subj, acc: Math.round((d.correct / d.total) * 100), total: d.total }))
+        .filter(x => x.acc < 70)
+        .sort((a, b) => a.acc - b.acc);
+
+      // Compute active study days streak from real timestamps
+      const daySet = new Set([
+        ...state.userAnswers.map(a => a.timestamp.slice(0, 10)),
+        ...state.examAttempts.map(e => e.timestamp.slice(0, 10)),
+        ...state.studySessions.map(s => s.timestamp.slice(0, 10))
+      ]);
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const todayAnswers = state.userAnswers.filter(a => a.timestamp.slice(0, 10) === todayStr).length;
+
+      return {
+        totalAttempted,
+        correctCount,
+        incorrectCount: totalAttempted - correctCount,
+        accuracy,
+        bySubject,
+        weakSubjects,
+        streakDays: daySet.size,
+        todayAnswers
+      };
+    }
+
+
+    // =========================================================================
+    // 2B. ANTI-DUPLICATION & BATCH QUESTION GENERATION ENGINE
+    // =========================================================================
+    function normalizeTextTokens(text) {
+      return new Set(
+        String(text || '')
+          .toLowerCase()
+          .replace(/[^a-z0-9\s]/g, ' ')
+          .split(/\s+/)
+          .filter(w => w.length > 2)
+      );
+    }
+
+    function isNearDuplicate(candidateText, existingTexts, threshold = 0.78) {
+      const a = normalizeTextTokens(candidateText);
+      if (a.size === 0) return false;
+      for (const ex of existingTexts) {
+        if (String(ex).trim().toLowerCase() === String(candidateText).trim().toLowerCase()) return true;
+        const b = normalizeTextTokens(ex);
+        if (b.size === 0) continue;
+        let inter = 0;
+        a.forEach(tok => { if (b.has(tok)) inter++; });
+        const union = a.size + b.size - inter;
+        if (union > 0 && (inter / union) >= threshold) return true;
+      }
+      return false;
+    }
+
+    const BATCH_CURATED_TEMPLATES = {
+      mcq: [
+        { subject: 'Anatomy', topic: 'Thorax', question: 'At which vertebral level does the trachea bifurcate into the right and left main bronchi (carina) in a supine adult?', options: ['T2', 'T4–T5 (sternal angle)', 'T7', 'T9', 'T12'], correctIndex: 1, explanation: 'The carina lies at the level of the sternal angle of Louis (T4–T5 intervertebral disc).', pearl: 'The right main bronchus is wider, shorter, and more vertical than the left.', reference: 'Snell\'s Clinical Anatomy' },
+        { subject: 'Physiology', topic: 'Respiratory', question: 'Which factor shifts the oxyhemoglobin dissociation curve to the RIGHT, facilitating oxygen unloading in tissues?', options: ['Decreased temperature', 'Alkalosis (increased pH)', 'Increased 2,3-BPG', 'Fetal hemoglobin (HbF)', 'Carbon monoxide'], correctIndex: 2, explanation: 'Increased temperature, acidosis (low pH), elevated PaCO2, and increased 2,3-BPG shift the curve right (Bohr effect).', pearl: 'Mnemonic: CADET face Right (CO2, Acid, 2,3-DPG, Exercise, Temperature).', reference: 'Guyton and Hall Physiology' },
+        { subject: 'Pathology', topic: 'Neoplasia', question: 'Which tumor suppressor gene is known as the "guardian of the genome" and arrests the cell cycle at G1/S upon DNA damage?', options: ['RAS', 'MYC', 'TP53', 'BCL-2', 'HER2'], correctIndex: 2, explanation: 'TP53 encodes p53, which induces p21 (CDK inhibitor) to halt G1/S progression for DNA repair or triggers apoptosis via BAX.', pearl: 'Germline TP53 mutation causes Li-Fraumeni syndrome.', reference: 'Robbins & Cotran Pathologic Basis of Disease' },
+        { subject: 'Pharmacology', topic: 'Antimicrobials', question: 'Which antibiotic class inhibits bacterial cell wall synthesis by binding to D-Ala-D-Ala on peptidoglycan precursors?', options: ['Aminoglycosides', 'Fluoroquinolones', 'Glycopeptides (Vancomycin)', 'Macrolides', 'Tetracyclines'], correctIndex: 2, explanation: 'Vancomycin binds D-Ala-D-Ala, preventing transglycosylation and peptidoglycan cross-linking.', pearl: 'VRE resistance occurs via alteration of D-Ala-D-Ala to D-Ala-D-Lac.', reference: 'Katzung Basic & Clinical Pharmacology' },
+        { subject: 'General Surgery', topic: 'Thyroid & Endocrine', question: 'Which nerve is at greatest risk of injury when ligating the superior thyroid artery close to the upper pole of the thyroid gland?', options: ['Recurrent laryngeal nerve', 'External branch of superior laryngeal nerve', 'Ansa cervicalis', 'Hypoglossal nerve', 'Phrenic nerve'], correctIndex: 1, explanation: 'The external branch of the superior laryngeal nerve runs closely with the superior thyroid artery and innervates the cricothyroid muscle (pitch tension).', pearl: 'Ligate the superior thyroid vessels close to the gland capsule to protect the external laryngeal nerve.', reference: 'Bailey & Love\'s Short Practice of Surgery' },
+        { subject: 'General Medicine', topic: 'Endocrinology', question: 'What is the diagnostic test of choice to screen for primary hyperthyroidism?', options: ['Serum total T3', 'Serum TSH (thyrotropin)', 'Thyroid ultrasound', 'Radioactive iodine uptake scan', 'Anti-TPO antibody'], correctIndex: 1, explanation: 'Serum TSH is the single most sensitive initial screening test for thyroid dysfunction; it is suppressed in primary hyperthyroidism.', pearl: 'Always pair suppressed TSH with free T4/T3 to distinguish overt from subclinical hyperthyroidism.', reference: 'Davidson\'s Principles and Practice of Medicine' }
+      ],
+      oneliner: [
+        { subject: 'Anatomy', topic: 'Abdomen', fact: 'Vertebral level of the celiac trunk origin from abdominal aorta: T12.', pearl: 'SMA arises at L1; IMA arises at L3.', reference: 'Gray\'s Anatomy' },
+        { subject: 'Physiology', topic: 'Neurophysiology', fact: 'Resting membrane potential of a typical large myelinated nerve fiber: approximately -70 to -90 mV.', pearl: 'Maintained primarily by K+ leak channels and the Na+/K+-ATPase pump.', reference: 'Guyton and Hall Physiology' },
+        { subject: 'Biochemistry', topic: 'Enzymes', fact: 'Competitive inhibitors increase Km without changing Vmax; non-competitive inhibitors decrease Vmax without changing Km.', pearl: 'Lineweaver-Burk x-intercept is -1/Km and y-intercept is 1/Vmax.', reference: 'Harper\'s Biochemistry' },
+        { subject: 'General Surgery', topic: 'Vascular', fact: 'Ankle-Brachial Pressure Index (ABPI) < 0.90 indicates peripheral arterial disease; < 0.40 suggests critical limb ischemia.', pearl: 'Values > 1.30 suggest non-compressible calcified vessels (e.g., diabetes).', reference: 'Bailey & Love\'s Short Practice of Surgery' },
+        { subject: 'General Medicine', topic: 'Cardiology', fact: 'Target INR for mechanical mitral valve prosthesis is typically 2.5–3.5 (higher than aortic mechanical valve 2.0–3.0).', pearl: 'DOACs are contraindicated in mechanical heart valves.', reference: 'Harrison\'s Internal Medicine' }
+      ]
+    };
+
+    // =========================================================================
+    // 3. NAVIGATION & GLOBAL SEARCH
+    // =========================================================================
+    function renderNav() {
+      const desktop = document.getElementById('navLinksContainer');
+      const mobile = document.getElementById('mobileNavLinks');
+      const makeBtn = (item, isMobile) => {
+        const active = state.activeTab === item.id;
+        const cls = active
+          ? 'bg-navy-700 text-white dark:bg-teal-600'
+          : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
+        return `<button type="button" data-nav="${item.id}" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition ${cls} ${isMobile ? 'w-full justify-start py-2.5' : ''}">
+          <i data-lucide="${item.icon}" class="w-4 h-4"></i>
+          <span>${esc(item.label)}</span>
+        </button>`;
+      };
+      desktop.innerHTML = NAV_ITEMS.map(i => makeBtn(i, false)).join('');
+      mobile.innerHTML = NAV_ITEMS.map(i => makeBtn(i, true)).join('');
+
+      document.querySelectorAll('[data-nav]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          setTab(btn.getAttribute('data-nav'));
+          document.getElementById('mobileDrawer').classList.add('hidden');
+        });
+      });
+
+      document.getElementById('headerUserLabel').textContent = state.user.loggedIn ? state.user.name.split(' ')[0] : 'Sign In';
+    }
+
+    function setTab(tabId) {
+      if (uiState.activeChart) {
+        uiState.activeChart.destroy();
+        uiState.activeChart = null;
+      }
+      state.activeTab = tabId;
+      saveState();
+      renderNav();
+      renderMain();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function runGlobalSearch(query) {
+      const q = query.trim().toLowerCase();
+      const dd = document.getElementById('globalSearchDropdown');
+      if (!q) {
+        dd.classList.add('hidden');
+        return;
+      }
+      const results = [];
+      Object.entries(state.topics).forEach(([subj, list]) => {
+        list.forEach(t => {
+          if (t.title.toLowerCase().includes(q) || subj.toLowerCase().includes(q)) {
+            results.push({ type: 'Topic', label: `${t.title} (${subj})`, action: () => { uiState.mbbsSubject = subj; setTab('mbbs'); } });
+          }
+        });
+      });
+      state.mcqs.forEach((m, idx) => {
+        if (m.question.toLowerCase().includes(q) || m.subject.toLowerCase().includes(q)) {
+          results.push({ type: 'MCQ', label: `${m.id}: ${m.question.slice(0, 65)}...`, action: () => { uiState.mcqFilterSubject = 'All'; uiState.mcqIndex = idx; setTab('mcqs'); } });
+        }
+      });
+      state.oneLiners.forEach(o => {
+        if (o.fact.toLowerCase().includes(q) || o.subject.toLowerCase().includes(q)) {
+          results.push({ type: 'One-Liner', label: `${o.subject}: ${o.fact.slice(0, 65)}...`, action: () => { uiState.oneLinerSubject = o.subject; setTab('oneliners'); } });
+        }
+      });
+      state.library.forEach(b => {
+        if (b.title.toLowerCase().includes(q) || b.specialty.toLowerCase().includes(q)) {
+          results.push({ type: 'Library', label: `${b.title} (${b.specialty})`, action: () => setTab('library') });
+        }
+      });
+
+      if (results.length === 0) {
+        dd.innerHTML = `<div class="p-3 text-xs text-slate-500">No matches found for "${esc(query)}".</div>`;
+      } else {
+        dd.innerHTML = results.slice(0, 10).map((r, i) => `
+          <button type="button" data-search-idx="${i}" class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2 text-xs">
+            <span class="px-2 py-0.5 rounded bg-teal-50 dark:bg-teal-900/50 text-teal-700 dark:text-teal-300 font-semibold">${esc(r.type)}</span>
+            <span class="truncate">${esc(r.label)}</span>
+          </button>
+        `).join('');
+        dd.querySelectorAll('[data-search-idx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-search-idx'));
+            if (!state.searchHistory.includes(query.trim())) {
+              state.searchHistory = [query.trim(), ...state.searchHistory].slice(0, 8);
+              saveState();
+            }
+            dd.classList.add('hidden');
+            results[idx].action();
+          });
+        });
+      }
+      dd.classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 4. VIEW RENDERERS
+    // =========================================================================
+    function renderMain() {
+      const main = document.getElementById('mainContent');
+      switch (state.activeTab) {
+        case 'home': main.innerHTML = viewHome(); bindHomeEvents(); break;
+        case 'mbbs': main.innerHTML = viewMBBS(); bindMBBSEvents(); break;
+        case 'fcps1': main.innerHTML = viewFCPS1(); bindFCPS1Events(); break;
+        case 'postgrad': main.innerHTML = viewPostgrad(); bindPostgradEvents(); break;
+        case 'ai': main.innerHTML = viewAITutor(); bindAITutorEvents(); break;
+        case 'mcqs': main.innerHTML = viewMCQs(); bindMCQEvents(); break;
+        case 'oneliners': main.innerHTML = viewOneLiners(); bindOneLinerEvents(); break;
+        case 'library': main.innerHTML = viewLibrary(); bindLibraryEvents(); break;
+        case 'progress': main.innerHTML = viewProgress(); bindProgressEvents(); break;
+        case 'profile': main.innerHTML = viewProfile(); bindProfileEvents(); break;
+        case 'admin': main.innerHTML = viewAdmin(); bindAdminEvents(); break;
+        case 'subscriptions': main.innerHTML = viewSubscriptions(); bindSubscriptionEvents(); break;
+        default: main.innerHTML = viewHome(); bindHomeEvents();
+      }
+      lucide.createIcons();
+    }
+
+    // --- HOME DASHBOARD ---
+    function viewHome() {
+      const s = computeStats();
+      const targetPct = Math.min(100, Math.round((s.todayAnswers / (state.user.dailyTarget || 20)) * 100));
+      return `
+        <div class="space-y-6">
+          <!-- Hero Welcome -->
+          <section class="rounded-2xl bg-gradient-to-r from-navy-800 via-navy-700 to-teal-700 text-white p-6 sm:p-8 shadow-lg">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div class="space-y-2 max-w-2xl">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-teal-200 text-xs font-semibold">
+                  <span>${esc(state.user.level)}</span> • <span>${esc(state.user.plan)} Plan</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                  Welcome${state.user.loggedIn ? ', ' + esc(state.user.name) : ' to MedSurge Pro'}
+                </h1>
+                <p class="text-slate-200 text-sm sm:text-base">
+                  Your Complete AI-Powered Medical Learning Companion — from 1st-Year MBBS to FCPS Part 1, Postgraduate Residency &amp; Specialist Exams.
+                </p>
+                <div class="flex flex-wrap gap-2.5 pt-2">
+                  <button type="button" data-quick-tab="mcqs" class="px-4 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-navy-900 font-semibold text-sm transition">Start MCQ Practice</button>
+                  <button type="button" data-quick-tab="ai" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-sm transition">Open AI Tutor</button>
+                  <button type="button" data-quick-tab="oneliners" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-sm transition">Rapid One-Liners</button>
+                </div>
+              </div>
+              <div class="bg-white/10 backdrop-blur rounded-2xl p-4 min-w-[230px] border border-white/15">
+                <div class="text-xs text-teal-200 font-semibold uppercase tracking-wider">Daily Study Target</div>
+                <div class="mt-1 flex items-baseline gap-2">
+                  <span class="text-3xl font-bold">${s.todayAnswers}</span>
+                  <span class="text-sm text-slate-300">/ ${state.user.dailyTarget} MCQs today</span>
+                </div>
+                <div class="w-full h-2 bg-white/20 rounded-full mt-2.5 overflow-hidden">
+                  <div class="h-full bg-teal-400 rounded-full transition-all" style="width:${targetPct}%"></div>
+                </div>
+                <div class="mt-2 text-xs text-slate-200">Active Study Days: <strong>${s.streakDays}</strong></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Real Database Metrics (Zero Fake Data) -->
+          <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="text-xs font-medium text-slate-500 dark:text-slate-400">MCQs Attempted</div>
+              <div class="text-2xl font-bold mt-1 text-navy-700 dark:text-white">${s.totalAttempted}</div>
+              <div class="text-xs text-teal-600 dark:text-teal-400 mt-1">Bank size: ${state.mcqs.length} verified items</div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Overall Accuracy</div>
+              <div class="text-2xl font-bold mt-1 text-navy-700 dark:text-white">${s.accuracy}%</div>
+              <div class="text-xs text-slate-500 mt-1">${s.correctCount} correct • ${s.incorrectCount} wrong</div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Bookmarked Items</div>
+              <div class="text-2xl font-bold mt-1 text-navy-700 dark:text-white">${state.bookmarks.mcqs.length + state.bookmarks.oneLiners.length}</div>
+              <div class="text-xs text-slate-500 mt-1">${state.bookmarks.mcqs.length} MCQs • ${state.bookmarks.oneLiners.length} One-Liners</div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Exam Attempts</div>
+              <div class="text-2xl font-bold mt-1 text-navy-700 dark:text-white">${state.examAttempts.length}</div>
+              <div class="text-xs text-slate-500 mt-1">${state.notes.length} personal notes saved</div>
+            </div>
+          </section>
+
+          <!-- Four Core Educational Pillars -->
+          <section>
+            <h2 class="text-lg font-bold text-navy-700 dark:text-white mb-3">Educational Programs</h2>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 hover:border-teal-500 transition flex flex-col justify-between">
+                <div>
+                  <div class="w-10 h-10 rounded-xl bg-navy-50 dark:bg-slate-800 text-navy-700 dark:text-teal-400 flex items-center justify-center mb-3"><i data-lucide="graduation-cap" class="w-5 h-5"></i></div>
+                  <h3 class="font-bold text-base">A. MBBS Program</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">1st Year to Final Year MBBS — Anatomy, Physiology, Pathology, Pharmacology, Medicine, Surgery &amp; allied.</p>
+                </div>
+                <button type="button" data-quick-tab="mbbs" class="mt-4 text-xs font-semibold text-teal-600 dark:text-teal-400 hover:underline text-left">Explore MBBS Years &rarr;</button>
+              </div>
+              <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 hover:border-teal-500 transition flex flex-col justify-between">
+                <div>
+                  <div class="w-10 h-10 rounded-xl bg-teal-50 dark:bg-slate-800 text-teal-600 dark:text-teal-400 flex items-center justify-center mb-3"><i data-lucide="book-open-check" class="w-5 h-5"></i></div>
+                  <h3 class="font-bold text-base">B. FCPS Part 1</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">8 Basic Medical Sciences modules, timed mock exams, subject-wise tests &amp; weak-topic analytics.</p>
+                </div>
+                <button type="button" data-quick-tab="fcps1" class="mt-4 text-xs font-semibold text-teal-600 dark:text-teal-400 hover:underline text-left">Open FCPS Part 1 &rarr;</button>
+              </div>
+              <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 hover:border-teal-500 transition flex flex-col justify-between">
+                <div>
+                  <div class="w-10 h-10 rounded-xl bg-navy-50 dark:bg-slate-800 text-navy-700 dark:text-teal-400 flex items-center justify-center mb-3"><i data-lucide="hospital" class="w-5 h-5"></i></div>
+                  <h3 class="font-bold text-base">C. Postgraduate Training</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">24 Surgery &amp; Medicine specialties with long/short cases, OSCE stations, viva &amp; operative steps.</p>
+                </div>
+                <button type="button" data-quick-tab="postgrad" class="mt-4 text-xs font-semibold text-teal-600 dark:text-teal-400 hover:underline text-left">View Specialties &rarr;</button>
+              </div>
+              <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 hover:border-teal-500 transition flex flex-col justify-between">
+                <div>
+                  <div class="w-10 h-10 rounded-xl bg-teal-50 dark:bg-slate-800 text-teal-600 dark:text-teal-400 flex items-center justify-center mb-3"><i data-lucide="clipboard-list" class="w-5 h-5"></i></div>
+                  <h3 class="font-bold text-base">D. FCPS Part 2 &amp; Residency</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">CPSP/IMM prep, clinical &amp; operative logbook tracker, dissertation &amp; audit guidance.</p>
+                </div>
+                <button type="button" data-quick-tab="postgrad" class="mt-4 text-xs font-semibold text-teal-600 dark:text-teal-400 hover:underline text-left">Open Residency Hub &rarr;</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Weak Areas & Platform Notice -->
+          <section class="grid lg:grid-cols-2 gap-4">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800">
+              <h3 class="font-bold text-base mb-2">Personalized Revision Recommendations</h3>
+              ${s.totalAttempted === 0
+                ? `<p class="text-sm text-slate-500 dark:text-slate-400">No questions attempted yet. Complete a few MCQs in Practice or Exam mode to unlock real-time weak-topic detection.</p>`
+                : s.weakSubjects.length > 0
+                  ? `<ul class="space-y-2">${s.weakSubjects.map(w => `<li class="flex items-center justify-between text-sm p-2.5 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800"><span><strong>${esc(w.subject)}</strong> (${w.total} attempted)</span><span class="font-bold text-amber-700 dark:text-amber-300">${w.acc}% accuracy</span></li>`).join('')}</ul>`
+                  : `<p class="text-sm text-teal-600 dark:text-teal-400">Great work! All attempted subjects are currently at 70% or higher accuracy.</p>`
+              }
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800">
+              <h3 class="font-bold text-base mb-2">Environment &amp; Production Dependencies</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                This interactive workspace persists your progress, notes, bookmarks, logbook, and custom admin content locally in your browser. For multi-device cloud deployment, connect:
+                <strong>(1)</strong> PostgreSQL/Supabase + OAuth backend for cross-device sync,
+                <strong>(2)</strong> a live Medical LLM API key for open-ended generative AI tutoring, and
+                <strong>(3)</strong> server-side JazzCash, Easypaisa, or Stripe webhooks for live billing.
+              </p>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+    function bindHomeEvents() {
+      document.querySelectorAll('[data-quick-tab]').forEach(b => b.addEventListener('click', () => setTab(b.getAttribute('data-quick-tab'))));
+    }
+
+    // --- MBBS PROGRAM ---
+    function viewMBBS() {
+      const years = Object.keys(state.subjects.mbbs);
+      const subjects = state.subjects.mbbs[uiState.mbbsYear] || [];
+      if (!subjects.includes(uiState.mbbsSubject)) uiState.mbbsSubject = subjects[0];
+      const topicList = state.topics[uiState.mbbsSubject] || [];
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 class="text-2xl font-bold text-navy-700 dark:text-white">MBBS Curriculum (1st to Final Year)</h1>
+              <p class="text-sm text-slate-500 dark:text-slate-400">Structured notes, diagrams, high-yield exam points, clinical scenarios, and topic MCQs.</p>
+            </div>
+          </div>
+
+          <!-- Year Tabs -->
+          <div class="flex flex-wrap gap-2">
+            ${years.map(y => `
+              <button type="button" data-mbbs-year="${esc(y)}" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition ${uiState.mbbsYear === y ? 'bg-navy-700 text-white dark:bg-teal-600' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-teal-500'}">${esc(y)}</button>
+            `).join('')}
+          </div>
+
+          <div class="grid lg:grid-cols-12 gap-5">
+            <!-- Subject Sidebar -->
+            <div class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-2 h-fit">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-400 px-2">${esc(uiState.mbbsYear)} Subjects</div>
+              ${subjects.map(subj => `
+                <button type="button" data-mbbs-subj="${esc(subj)}" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium flex items-center justify-between transition ${uiState.mbbsSubject === subj ? 'bg-teal-50 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300 font-semibold' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}">
+                  <span>${esc(subj)}</span>
+                  <span class="text-xs opacity-70">${(state.topics[subj] || []).length} topics</span>
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- Topic Content Area -->
+            <div class="lg:col-span-8 space-y-4">
+              <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 class="text-xl font-bold">${esc(uiState.mbbsSubject)}</h2>
+                  <p class="text-xs text-slate-500">Select a topic below or launch targeted MCQs &amp; Flashcards.</p>
+                </div>
+                <div class="flex gap-2">
+                  <button type="button" id="mbbsPracticeMcqBtn" class="px-3 py-1.5 rounded-lg bg-teal-600 text-white text-xs font-semibold hover:bg-teal-700">Practice ${esc(uiState.mbbsSubject)} MCQs</button>
+                  <button type="button" id="mbbsAskAiBtn" class="px-3 py-1.5 rounded-lg bg-navy-700 text-white text-xs font-semibold hover:bg-navy-800">Ask AI Tutor</button>
+                </div>
+              </div>
+
+              ${topicList.length > 0 ? topicList.map(t => `
+                <article class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
+                  <div class="flex items-start justify-between gap-2">
+                    <h3 class="text-lg font-bold text-navy-700 dark:text-teal-300">${esc(t.title)}</h3>
+                    <button type="button" data-bookmark-topic="${esc(t.id)}" class="text-xs px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
+                      ${state.bookmarks.topics.includes(t.id) ? '★ Saved' : '☆ Bookmark'}
+                    </button>
+                  </div>
+                  <div class="p-3.5 rounded-xl bg-teal-50/70 dark:bg-teal-900/20 border border-teal-200 dark:border-teal-800">
+                    <div class="text-xs font-bold uppercase text-teal-700 dark:text-teal-300 mb-1.5">High-Yield Exam Points</div>
+                    <ul class="list-disc pl-5 text-sm space-y-1">${t.highYield.map(h => `<li>${esc(h)}</li>`).join('')}</ul>
+                  </div>
+                  ${t.diagramSvg ? `<div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">${t.diagramSvg}</div>` : ''}
+                  <div>
+                    <div class="text-xs font-bold uppercase text-slate-400 mb-1">Detailed Notes</div>
+                    <p class="text-sm leading-relaxed">${esc(t.notes)}</p>
+                  </div>
+                  <div class="p-3.5 rounded-xl bg-navy-50 dark:bg-slate-800 border border-navy-100 dark:border-slate-700">
+                    <div class="text-xs font-bold uppercase text-navy-700 dark:text-teal-300 mb-1">Clinical Scenario</div>
+                    <p class="text-sm">${esc(t.clinicalScenario)}</p>
+                  </div>
+                  <div class="text-xs text-slate-500">Reference: <em>${esc(t.source)}</em></div>
+                </article>
+              `).join('') : `
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 text-center space-y-3">
+                  <p class="text-sm text-slate-500">No curated topic notes added for <strong>${esc(uiState.mbbsSubject)}</strong> yet. Administrators can add topics via the Admin Panel, or you can ask the AI Tutor to generate study notes.</p>
+                  <button type="button" id="emptySubjAiBtn" class="px-4 py-2 rounded-xl bg-teal-600 text-white text-xs font-semibold">Generate ${esc(uiState.mbbsSubject)} Study Guide with AI Tutor</button>
+                </div>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    function bindMBBSEvents() {
+      document.querySelectorAll('[data-mbbs-year]').forEach(b => b.addEventListener('click', () => {
+        uiState.mbbsYear = b.getAttribute('data-mbbs-year');
+        renderMain();
+      }));
+      document.querySelectorAll('[data-mbbs-subj]').forEach(b => b.addEventListener('click', () => {
+        uiState.mbbsSubject = b.getAttribute('data-mbbs-subj');
+        renderMain();
+      }));
+      document.querySelectorAll('[data-bookmark-topic]').forEach(b => b.addEventListener('click', () => {
+        const id = b.getAttribute('data-bookmark-topic');
+        const idx = state.bookmarks.topics.indexOf(id);
+        if (idx >= 0) state.bookmarks.topics.splice(idx, 1); else state.bookmarks.topics.push(id);
+        saveState();
+        renderMain();
+      }));
+      document.getElementById('mbbsPracticeMcqBtn')?.addEventListener('click', () => {
+        uiState.mcqFilterSubject = uiState.mbbsSubject;
+        uiState.mcqIndex = 0;
+        setTab('mcqs');
+      });
+      const goAi = () => {
+        uiState.aiMode = 'MBBS Tutor';
+        setTab('ai');
+        setTimeout(() => sendAiPrompt(`Explain key high-yield concepts in ${uiState.mbbsSubject} for ${uiState.mbbsYear}`), 50);
+      };
+      document.getElementById('mbbsAskAiBtn')?.addEventListener('click', goAi);
+      document.getElementById('emptySubjAiBtn')?.addEventListener('click', goAi);
+    }
+
+    // --- FCPS PART 1 ---
+    function viewFCPS1() {
+      const s = computeStats();
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 class="text-2xl font-bold text-navy-700 dark:text-white">FCPS Part 1 Examination System</h1>
+              <p class="text-sm text-slate-500 dark:text-slate-400">Basic Medical Sciences modules, timed mock tests, and subject-wise analytics. Current verified bank: <strong>${state.mcqs.length} MCQs</strong> &amp; <strong>${state.oneLiners.length} One-Liners</strong>.</p>
+            </div>
+            <button type="button" id="fcpsStartMockBtn" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold">Launch Timed FCPS Mock</button>
+          </div>
+
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            ${state.subjects.fcps1.map(subj => {
+              const stat = s.bySubject[subj];
+              const acc = stat ? Math.round((stat.correct / stat.total) * 100) : null;
+              const qCount = state.mcqs.filter(m => m.subject === subj).length;
+              return `
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-col justify-between gap-3">
+                  <div>
+                    <div class="flex items-center justify-between">
+                      <h3 class="font-bold text-base">${esc(subj)}</h3>
+                      <span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800">${qCount} MCQs</span>
+                    </div>
+                    <div class="text-xs text-slate-500 mt-1">${stat ? `Accuracy: ${acc}% (${stat.total} attempted)` : 'Not attempted yet'}</div>
+                  </div>
+                  <div class="flex gap-2">
+                    <button type="button" data-fcps-test="${esc(subj)}" class="flex-1 py-1.5 rounded-lg bg-navy-700 text-white text-xs font-semibold hover:bg-navy-800">Subject Test</button>
+                    <button type="button" data-fcps-ol="${esc(subj)}" class="flex-1 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">One-Liners</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+    function bindFCPS1Events() {
+      document.getElementById('fcpsStartMockBtn')?.addEventListener('click', () => {
+        uiState.mcqMode = 'exam';
+        uiState.examConfig.subject = 'All';
+        setTab('mcqs');
+      });
+      document.querySelectorAll('[data-fcps-test]').forEach(b => b.addEventListener('click', () => {
+        uiState.mcqMode = 'practice';
+        uiState.mcqFilterSubject = b.getAttribute('data-fcps-test');
+        uiState.mcqIndex = 0;
+        setTab('mcqs');
+      }));
+      document.querySelectorAll('[data-fcps-ol]').forEach(b => b.addEventListener('click', () => {
+        uiState.oneLinerSubject = b.getAttribute('data-fcps-ol');
+        setTab('oneliners');
+      }));
+    }
+
+    // --- POSTGRADUATE & FCPS PART 2 ---
+    function viewPostgrad() {
+      const cats = Object.keys(state.subjects.postgrad);
+      const specs = state.subjects.postgrad[uiState.pgCategory] || [];
+      if (!specs.includes(uiState.pgSpecialty)) uiState.pgSpecialty = specs[0];
+      const matchingCases = state.postgradCases.filter(c => c.specialty === uiState.pgSpecialty);
+
+      return `
+        <div class="space-y-6">
+          <div>
+            <h1 class="text-2xl font-bold text-navy-700 dark:text-white">Postgraduate Training, FCPS Part 2 &amp; Residency</h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Specialty-wise clinical cases, OSCE/Viva stations, CPSP/IMM preparation, and operative logbook.</p>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            ${cats.map(c => `
+              <button type="button" data-pg-cat="${esc(c)}" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold ${uiState.pgCategory === c ? 'bg-navy-700 text-white dark:bg-teal-600' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800'}">${esc(c)}</button>
+            `).join('')}
+          </div>
+
+          <div class="grid lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-1.5 h-fit">
+              <div class="text-xs font-bold uppercase text-slate-400 px-2">${esc(uiState.pgCategory)}</div>
+              ${specs.map(sp => `
+                <button type="button" data-pg-spec="${esc(sp)}" class="w-full text-left px-3 py-2 rounded-xl text-sm font-medium ${uiState.pgSpecialty === sp ? 'bg-teal-50 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300 font-semibold' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}">${esc(sp)}</button>
+              `).join('')}
+            </div>
+
+            <div class="lg:col-span-8 space-y-5">
+              <!-- Cases & Viva -->
+              <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h2 class="text-lg font-bold">${esc(uiState.pgSpecialty)} — Cases, OSCE &amp; Viva</h2>
+                  <button type="button" id="pgAiVivaBtn" class="px-3 py-1.5 rounded-lg bg-teal-600 text-white text-xs font-semibold">Run AI Viva Examiner</button>
+                </div>
+                ${matchingCases.length > 0 ? matchingCases.map(c => `
+                  <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2.5 text-sm">
+                    <div class="flex items-center justify-between">
+                      <span class="font-bold text-navy-700 dark:text-teal-300">${esc(c.title)}</span>
+                      <span class="text-xs px-2 py-0.5 rounded bg-navy-100 dark:bg-navy-800 text-navy-700 dark:text-teal-200">${esc(c.type)}</span>
+                    </div>
+                    <p><strong>History Template:</strong> ${esc(c.history)}</p>
+                    <p><strong>Clinical Examination:</strong> ${esc(c.examination)}</p>
+                    <p><strong>Investigations:</strong> ${esc(c.investigations)}</p>
+                    <p><strong>Management Protocol:</strong> ${esc(c.management)}</p>
+                    <div>
+                      <strong>Viva Questions:</strong>
+                      <ul class="list-disc pl-5 mt-1 space-y-0.5">${c.vivaQuestions.map(v => `<li>${esc(v)}</li>`).join('')}</ul>
+                    </div>
+                  </div>
+                `).join('') : `<p class="text-sm text-slate-500">Use the AI Viva Examiner or Clinical Case Simulator to practice ${esc(uiState.pgSpecialty)} long cases, operative steps, and complications.</p>`}
+              </div>
+
+              <!-- FCPS Part 2 Clinical & Operative Logbook -->
+              <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <h3 class="font-bold text-base">FCPS Part 2 / Residency Clinical &amp; Operative Logbook</h3>
+                    <p class="text-xs text-slate-500">Record supervised procedures, grand rounds, and audit presentations.</p>
+                  </div>
+                  <button type="button" id="addLogEntryBtn" class="px-3 py-1.5 rounded-lg bg-navy-700 text-white text-xs font-semibold">+ Add Log Entry</button>
+                </div>
+                ${state.logbook.length === 0 ? `<p class="text-xs text-slate-500">No logbook entries recorded yet.</p>` : `
+                  <div class="overflow-x-auto">
+                    <table class="w-full text-xs text-left">
+                      <thead class="border-b border-slate-200 dark:border-slate-700 text-slate-500">
+                        <tr><th class="py-2 pr-3">Date</th><th class="py-2 pr-3">Procedure / Case</th><th class="py-2 pr-3">Role</th><th class="py-2 pr-3">Specialty</th><th class="py-2">Outcome</th></tr>
+                      </thead>
+                      <tbody>
+                        ${state.logbook.map(l => `<tr class="border-b border-slate-100 dark:border-slate-800"><td class="py-2 pr-3">${esc(l.date)}</td><td class="py-2 pr-3 font-medium">${esc(l.procedure)}</td><td class="py-2 pr-3">${esc(l.role)}</td><td class="py-2 pr-3">${esc(l.specialty)}</td><td class="py-2">${esc(l.outcome)}</td></tr>`).join('')}
+                      </tbody>
+                    </table>
+                  </div>
+                `}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    function bindPostgradEvents() {
+      document.querySelectorAll('[data-pg-cat]').forEach(b => b.addEventListener('click', () => {
+        uiState.pgCategory = b.getAttribute('data-pg-cat');
+        renderMain();
+      }));
+      document.querySelectorAll('[data-pg-spec]').forEach(b => b.addEventListener('click', () => {
+        uiState.pgSpecialty = b.getAttribute('data-pg-spec');
+        renderMain();
+      }));
+      document.getElementById('pgAiVivaBtn')?.addEventListener('click', () => {
+        uiState.aiMode = 'Viva Examiner';
+        setTab('ai');
+        setTimeout(() => sendAiPrompt(`Start a Viva examination station on ${uiState.pgSpecialty}`), 50);
+      });
+      document.getElementById('addLogEntryBtn')?.addEventListener('click', () => {
+        openModal(`
+          <h3 class="text-lg font-bold mb-3">Add Residency Logbook Entry</h3>
+          <form id="logbookForm" class="space-y-3 text-sm">
+            <input required name="procedure" placeholder="Procedure or Clinical Case (e.g., Laparoscopic Appendicectomy)" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent" />
+            <div class="grid grid-cols-2 gap-3">
+              <input required name="date" type="date" value="${new Date().toISOString().slice(0, 10)}" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent" />
+              <select name="role" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+                <option>Observed</option><option>Assisted</option><option>Performed (Supervised)</option><option>Performed (Independent)</option>
+              </select>
+            </div>
+            <input required name="outcome" placeholder="Outcome / Learning Point" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent" />
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-teal-600 text-white font-semibold">Save Entry</button>
+            </div>
+          </form>
+        `);
+        document.getElementById('logbookForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          state.logbook.unshift({
+            id: 'LOG-' + Date.now(),
+            date: fd.get('date'),
+            procedure: fd.get('procedure'),
+            role: fd.get('role'),
+            specialty: uiState.pgSpecialty,
+            outcome: fd.get('outcome')
+          });
+          saveState();
+          closeModal();
+          showToast('Logbook entry saved.', 'success');
+          renderMain();
+        });
+      });
+    }
+
+    // --- AI MEDICAL ASSISTANT (8 Modes + Document Upload Context) ---
+    const AI_MODES = [
+      'MBBS Tutor', 'FCPS Tutor', 'Surgical Assistant for Education',
+      'Medicine Tutor', 'Anatomy Tutor', 'MCQ Generator',
+      'Clinical Case Simulator', 'Viva Examiner'
+    ];
+
+    function viewAITutor() {
+      return `
+        <div class="space-y-4">
+          <div class="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-3 text-xs text-amber-800 dark:text-amber-200 flex items-start gap-2">
+            <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5"></i>
+            <span><strong>Medical Education Disclaimer:</strong> AI Tutor responses are for educational study only and are not a substitute for clinical judgment or patient-specific medical care. In-browser mode uses curated curriculum knowledge &amp; uploaded study text; connect a live LLM API backend for open-ended generative queries.</span>
+          </div>
+
+          <div class="grid lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-4 space-y-4">
+              <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-2">
+                <div class="text-xs font-bold uppercase text-slate-400">Select Tutor Mode</div>
+                <div class="grid grid-cols-1 gap-1.5">
+                  ${AI_MODES.map(m => `
+                    <button type="button" data-ai-mode="${esc(m)}" class="text-left px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition ${uiState.aiMode === m ? 'bg-navy-700 text-white dark:bg-teal-600' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}">${esc(m)}</button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-2">
+                <div class="text-xs font-bold uppercase text-slate-400">Upload Study Text (.txt / .md)</div>
+                <input id="aiDocUpload" type="file" accept=".txt,.md,.csv" class="block w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-teal-50 file:text-teal-700 file:font-semibold" />
+                <div class="text-xs text-slate-500">${state.uploadedDocs.length} uploaded document(s) indexed for Q&amp;A.</div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-8 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col h-[560px]">
+              <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <div class="font-bold text-sm flex items-center gap-2"><i data-lucide="bot" class="w-4 h-4 text-teal-600"></i> Mode: ${esc(uiState.aiMode)}</div>
+                <button type="button" id="clearAiChatBtn" class="text-xs text-slate-500 hover:text-rose-500">Clear Chat</button>
+              </div>
+              <div id="aiChatMessages" class="flex-1 overflow-y-auto p-4 space-y-3 scrollbar-thin">
+                ${state.aiMessages.map(m => `
+                  <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
+                    <div class="max-w-[85%] rounded-2xl px-4 py-3 text-sm whitespace-pre-wrap ${m.role === 'user' ? 'bg-navy-700 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100'}">
+                      ${m.mode && m.role === 'assistant' ? `<div class="text-[10px] font-bold uppercase text-teal-600 dark:text-teal-400 mb-1">${esc(m.mode)}</div>` : ''}${esc(m.text)}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+              <div class="p-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" data-ai-chip="Generate 2 MCQs on Brachial Plexus" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-teal-50 dark:hover:bg-teal-900/40">Generate MCQs</button>
+                  <button type="button" data-ai-chip="Compare STEMI vs NSTEMI" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-teal-50 dark:hover:bg-teal-900/40">Compare STEMI vs NSTEMI</button>
+                  <button type="button" data-ai-chip="Give me a Clinical Case on Appendicitis" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-teal-50 dark:hover:bg-teal-900/40">Clinical Case</button>
+                  <button type="button" data-ai-chip="Explain ATLS Primary Survey step by step" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-teal-50 dark:hover:bg-teal-900/40">ATLS Steps</button>
+                </div>
+                <form id="aiChatForm" class="flex gap-2">
+                  <input id="aiPromptInput" type="text" required placeholder="Ask a medical topic, lab interpretation, surgical step, or viva question..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm focus:outline-none focus:border-teal-500" />
+                  <button type="submit" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold">Send</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function generateGroundedAiReply(prompt, mode) {
+      const q = prompt.toLowerCase();
+      // 1. Check uploaded docs first
+      for (const doc of state.uploadedDocs) {
+        const lines = doc.content.split(/\n+/).filter(l => l.toLowerCase().includes(q.split(' ').find(w => w.length > 4) || q));
+        if (lines.length > 0) {
+          return `From your uploaded document "${doc.name}":\n\n${lines.slice(0, 4).join('\n')}\n\n[Source: User-uploaded file ${doc.name}]`;
+        }
+      }
+      // 2. Check curated topics
+      for (const [subj, list] of Object.entries(state.topics)) {
+        for (const t of list) {
+          if (q.includes(t.title.toLowerCase().split(' ')[0]) || q.includes(subj.toLowerCase())) {
+            if (mode === 'MCQ Generator' || q.includes('mcq')) {
+              const matchingMcqs = state.mcqs.filter(m => m.subject === subj).slice(0, 2);
+              if (matchingMcqs.length) {
+                return `Verified Curriculum MCQs for ${subj}:\n\n` + matchingMcqs.map((m, i) => `Q${i + 1}: ${m.question}\nOptions: ${m.options.map((o, j) => `${String.fromCharCode(65 + j)}) ${o}`).join(' | ')}\nAnswer: ${String.fromCharCode(65 + m.correctIndex)} — ${m.explanation}\nRef: ${m.reference}`).join('\n\n');
+              }
+            }
+            return `Topic: ${t.title} (${subj})\n\nHigh-Yield Points:\n• ${t.highYield.join('\n• ')}\n\nExplanation:\n${t.notes}\n\nClinical Scenario:\n${t.clinicalScenario}\n\nVerified Reference: ${t.source}`;
+          }
+        }
+      }
+      // 3. Specific educational comparisons
+      if (q.includes('stemi') && q.includes('nstemi')) {
+        return `STEMI vs NSTEMI (Educational Comparison)\n\n• ECG: STEMI shows persistent ST elevation (≥1 mm in 2 contiguous limb leads) or new LBBB; NSTEMI shows ST depression, T-wave inversion, or normal ECG.\n• Pathophysiology: STEMI = usually complete transmural coronary occlusion; NSTEMI = partial/subendocardial ischemia.\n• Reperfusion: STEMI requires immediate Primary PCI (<90–120 min) or fibrinolysis; NSTEMI is managed with risk-stratified early invasive strategy + dual antiplatelet & anticoagulation.\n\nReference: Harrison's Principles of Internal Medicine.`;
+      }
+      if (mode === 'Viva Examiner' || q.includes('viva')) {
+        return `Viva Examiner Station (${prompt}):\n1. Define the condition and state its most common etiology.\n2. What are the 3 most important clinical signs you will elicit on examination?\n3. Which investigation confirms the diagnosis, and what is your first-line emergency management?\n\nReply with your structured answer or open the Postgraduate Cases tab to review model answers.`;
+      }
+      return `[${mode} — Local Curriculum Engine]\nI searched the verified local curriculum and your uploaded notes for "${prompt}". For open-ended AI synthesis beyond the pre-loaded modules, connect a live Medical LLM API endpoint in production.\n\nTip: Try asking about Brachial Plexus, Inguinal Hernia, Cardiac Cycle, Glycolysis, Acute Inflammation, Autonomic Pharmacology, Appendicitis, ATLS, or STEMI vs NSTEMI.`;
+    }
+
+    function sendAiPrompt(text) {
+      if (!text.trim()) return;
+      state.aiMessages.push({ role: 'user', text: text.trim() });
+      const reply = generateGroundedAiReply(text.trim(), uiState.aiMode);
+      state.aiMessages.push({ role: 'assistant', mode: uiState.aiMode, text: reply });
+      saveState();
+      renderMain();
+      const box = document.getElementById('aiChatMessages');
+      if (box) box.scrollTop = box.scrollHeight;
+    }
+
+    function bindAITutorEvents() {
+      document.querySelectorAll('[data-ai-mode]').forEach(b => b.addEventListener('click', () => {
+        uiState.aiMode = b.getAttribute('data-ai-mode');
+        renderMain();
+      }));
+      document.querySelectorAll('[data-ai-chip]').forEach(b => b.addEventListener('click', () => {
+        sendAiPrompt(b.getAttribute('data-ai-chip'));
+      }));
+      document.getElementById('aiChatForm')?.addEventListener('submit', e => {
+        e.preventDefault();
+        const inp = document.getElementById('aiPromptInput');
+        sendAiPrompt(inp.value);
+      });
+      document.getElementById('clearAiChatBtn')?.addEventListener('click', () => {
+        state.aiMessages = state.aiMessages.slice(0, 1);
+        saveState();
+        renderMain();
+      });
+      document.getElementById('aiDocUpload')?.addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          state.uploadedDocs.push({ name: file.name, content: String(reader.result || '') });
+          saveState();
+          showToast(`Indexed "${file.name}" for AI Q&A.`, 'success');
+          renderMain();
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    // --- ADVANCED MCQ ENGINE ---
+    function getFilteredMcqs() {
+      return state.mcqs.filter(m => {
+        if (m.status && m.status !== 'published') return false;
+        if (uiState.mcqFilterCollection !== 'All' && m.collection !== uiState.mcqFilterCollection) return false;
+        if (uiState.mcqFilterSubject !== 'All' && m.subject !== uiState.mcqFilterSubject) return false;
+        if (uiState.mcqFilterDifficulty !== 'All' && m.difficulty !== uiState.mcqFilterDifficulty) return false;
+        return true;
+      });
+    }
+
+    function viewMCQs() {
+      const collections = ['All', ...Q_COLLECTIONS.filter(c => c.type === 'mcq').map(c => c.id)];
+      const subjects = ['All', ...new Set(state.mcqs.map(m => m.subject))];
+      const diffs = ['All', 'Easy', 'Basic', 'Moderate', 'Intermediate', 'Difficult', 'Very Difficult', 'FCPS standard', 'Advanced postgraduate'];
+
+      if (uiState.mcqMode === 'exam' && uiState.activeExam) {
+        const ex = uiState.activeExam;
+        const q = ex.questions[uiState.mcqIndex];
+        const mins = Math.floor(ex.remainingSec / 60);
+        const secs = String(ex.remainingSec % 60).padStart(2, '0');
+        return `
+          <div class="space-y-5 max-w-4xl mx-auto">
+            <div class="bg-navy-800 text-white rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="text-xs text-teal-300 font-semibold">TIMED EXAMINATION MODE</div>
+                <div class="font-bold">Question ${uiState.mcqIndex + 1} of ${ex.questions.length}</div>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="px-3 py-1 rounded-lg bg-white/10 font-mono font-bold">${mins}:${secs}</span>
+                <button type="button" id="submitExamBtn" class="px-4 py-1.5 rounded-lg bg-teal-500 text-navy-900 font-bold text-xs">Finish &amp; Grade</button>
+              </div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+              <div class="text-xs text-slate-500">${esc(q.subject)} • ${esc(q.difficulty)}</div>
+              <h2 class="text-lg font-semibold">${esc(q.question)}</h2>
+              <div class="space-y-2.5">
+                ${q.options.map((opt, i) => {
+                  const picked = ex.answers[q.id] === i;
+                  return `<button type="button" data-exam-opt="${i}" class="w-full text-left p-3.5 rounded-xl border text-sm transition ${picked ? 'border-teal-600 bg-teal-50 dark:bg-teal-900/30 font-semibold' : 'border-slate-200 dark:border-slate-700 hover:border-teal-400'}"><span class="font-bold mr-2">${String.fromCharCode(65 + i)}.</span>${esc(opt)}</button>`;
+                }).join('')}
+              </div>
+              <div class="flex justify-between pt-3">
+                <button type="button" id="examPrevBtn" ${uiState.mcqIndex === 0 ? 'disabled' : ''} class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm disabled:opacity-40">Previous</button>
+                <button type="button" id="examNextBtn" ${uiState.mcqIndex >= ex.questions.length - 1 ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-navy-700 text-white text-sm disabled:opacity-40">Next</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      const list = getFilteredMcqs();
+      if (uiState.mcqIndex >= list.length) uiState.mcqIndex = 0;
+      const m = list[uiState.mcqIndex];
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 class="text-2xl font-bold text-navy-700 dark:text-white">Advanced MCQ Engine</h1>
+              <p class="text-sm text-slate-500 dark:text-slate-400">Practice Mode, Timed Exams, Negative Marking &amp; Detailed Option Rationales.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${state.unfinishedExam ? `<button type="button" id="resumeExamBtn" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold">Resume Unfinished Exam (${Object.keys(state.unfinishedExam.answers || {}).length}/${state.unfinishedExam.questions.length})</button>` : ''}
+              <button type="button" id="toggleMcqFlashcardBtn" class="px-3.5 py-2 rounded-xl ${uiState.mcqMode === 'flashcard' ? 'bg-navy-700 text-white' : 'border border-slate-300 dark:border-slate-700'} text-xs font-semibold">${uiState.mcqMode === 'flashcard' ? 'Exit Flashcard Mode' : 'Flashcard Mode'}</button>
+              <button type="button" id="openExamBuilderBtn" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold">Custom Timed Exam</button>
+              <button type="button" id="repeatWrongBtn" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">Repeat Wrong (${state.userAnswers.filter(a => !a.correct).length})</button>
+            </div>
+          </div>
+
+          <!-- Filters -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-wrap items-center gap-3">
+            <select id="mcqCollectionFilter" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs sm:text-sm">
+              ${collections.map(c => `<option ${uiState.mcqFilterCollection === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
+            </select>
+            <select id="mcqSubjectFilter" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs sm:text-sm">
+              ${subjects.map(s => `<option ${uiState.mcqFilterSubject === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}
+            </select>
+            <select id="mcqDiffFilter" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs sm:text-sm">
+              ${diffs.map(d => `<option ${uiState.mcqFilterDifficulty === d ? 'selected' : ''}>${esc(d)}</option>`).join('')}
+            </select>
+            <span class="text-xs text-slate-500 ml-auto">Showing ${list.length} unique MCQ(s)</span>
+          </div>
+
+          <!-- Quick Simulation Presets -->
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="font-semibold text-slate-500">Simulations:</span>
+            <button type="button" data-sim-preset="MBBS_MCQs" class="px-3 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-teal-500">MBBS Professional</button>
+            <button type="button" data-sim-preset="FCPS1_MCQs" class="px-3 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-teal-500">FCPS Part 1</button>
+            <button type="button" data-sim-preset="FCPS2_MCQs" class="px-3 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-teal-500">FCPS Part 2</button>
+            <button type="button" data-sim-preset="Postgraduate_Surgery_MCQs" class="px-3 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-teal-500">PG Surgery Mock</button>
+          </div>
+
+          ${uiState.mcqMode === 'review' && uiState.lastExamReport ? `
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-teal-500 p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h2 class="text-lg font-bold text-teal-700 dark:text-teal-300">Examination Score Report: ${uiState.lastExamReport.correct} / ${uiState.lastExamReport.total} (${uiState.lastExamReport.pct}%)</h2>
+                  <p class="text-xs text-slate-500">Duration: ${uiState.lastExamReport.durationSec}s ${uiState.lastExamReport.negativeMarking ? '• Negative marking applied' : ''}</p>
+                </div>
+                <button type="button" id="closeExamReviewBtn" class="px-3 py-1.5 rounded-lg bg-navy-700 text-white text-xs font-semibold">Back to Practice</button>
+              </div>
+              <div class="space-y-3 max-h-[500px] overflow-y-auto scrollbar-thin pr-1">
+                ${uiState.lastExamReport.items.map((it, idx) => `
+                  <div class="p-3.5 rounded-xl border ${it.isOk ? 'border-teal-200 bg-teal-50/40 dark:border-teal-800 dark:bg-teal-900/20' : 'border-rose-200 bg-rose-50/40 dark:border-rose-800 dark:bg-rose-900/20'} text-xs space-y-1">
+                    <div class="font-bold">${idx + 1}. ${esc(it.q.question)}</div>
+                    <div>Your answer: <strong>${it.sel !== undefined ? esc(it.q.options[it.sel]) : 'Unanswered'}</strong> | Correct: <strong class="text-teal-700 dark:text-teal-300">${esc(it.q.options[it.q.correctIndex])}</strong></div>
+                    <p class="text-slate-600 dark:text-slate-300">${esc(it.q.explanation)}</p>
+                    ${it.q.pearl ? `<div class="text-amber-700 dark:text-amber-300"><strong>Pearl:</strong> ${esc(it.q.pearl)}</div>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          ${uiState.mcqMode === 'review' ? '' : m && uiState.mcqMode === 'flashcard' ? `
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+              <div class="text-xs font-bold uppercase text-teal-600">Flashcard Mode • ${esc(m.subject)} • Level ${m.difficultyLevel || 2}</div>
+              <h2 class="text-lg font-semibold">${esc(m.question)}</h2>
+              <div id="mcqFcAnswer" class="${uiState.mcqShowAnswer ? '' : 'hidden'} p-4 rounded-xl bg-teal-50 dark:bg-teal-900/20 border border-teal-200 dark:border-teal-800 space-y-2 text-sm">
+                <div class="font-bold text-teal-700 dark:text-teal-300">Answer: ${esc(m.options[m.correctIndex])}</div>
+                <p>${esc(m.explanation)}</p>
+                ${m.pearl ? `<div class="text-xs"><strong>Pearl:</strong> ${esc(m.pearl)}</div>` : ''}
+              </div>
+              <div class="flex items-center justify-between pt-2">
+                <button type="button" id="mcqPrevBtn" ${uiState.mcqIndex === 0 ? 'disabled' : ''} class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm disabled:opacity-40">Previous</button>
+                <button type="button" id="flipMcqFcBtn" class="px-4 py-2 rounded-xl bg-teal-600 text-white text-sm font-semibold">${uiState.mcqShowAnswer ? 'Hide Answer' : 'Reveal Answer'}</button>
+                <button type="button" id="mcqNextBtn" ${uiState.mcqIndex >= list.length - 1 ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-navy-700 text-white text-sm disabled:opacity-40">Next</button>
+              </div>
+            </div>
+          ` : m ? `
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full bg-navy-50 dark:bg-slate-800 text-navy-700 dark:text-teal-300 font-bold">${esc(m.id)}</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-teal-50 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300 font-semibold">${esc(m.subject)}</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800">Level ${m.difficultyLevel || 2} • ${esc(m.difficulty)}</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800">${esc(m.collection || 'MBBS_MCQs')}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" id="bookmarkMcqBtn" class="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    ${state.bookmarks.mcqs.includes(m.id) ? '★ Bookmarked' : '☆ Bookmark'}
+                  </button>
+                  <button type="button" id="reportMcqBtn" class="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/20">Report</button>
+                </div>
+              </div>
+
+              <h2 class="text-base sm:text-lg font-semibold leading-snug">${uiState.mcqIndex + 1}. ${esc(m.question)}</h2>
+
+              <div class="space-y-2.5">
+                ${m.options.map((opt, i) => {
+                  let cls = 'border-slate-200 dark:border-slate-700 hover:border-teal-500';
+                  if (uiState.mcqShowAnswer) {
+                    if (i === m.correctIndex) cls = 'border-teal-600 bg-teal-50 dark:bg-teal-900/30 text-teal-900 dark:text-teal-100 font-semibold';
+                    else if (i === uiState.mcqSelected) cls = 'border-rose-500 bg-rose-50 dark:bg-rose-900/30 text-rose-900 dark:text-rose-100';
+                  }
+                  return `<button type="button" data-mcq-opt="${i}" class="w-full text-left p-3.5 rounded-xl border text-sm transition ${cls}"><span class="font-bold mr-2">${String.fromCharCode(65 + i)}.</span>${esc(opt)}</button>`;
+                }).join('')}
+              </div>
+
+              ${uiState.mcqShowAnswer ? `
+                <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2 text-sm">
+                  <div class="font-bold text-teal-700 dark:text-teal-300">Explanation (Correct: ${String.fromCharCode(65 + m.correctIndex)})</div>
+                  <p>${esc(m.explanation)}</p>
+                  <div class="text-xs font-bold uppercase text-slate-400 pt-1">Why Other Options Are Incorrect</div>
+                  <ul class="list-disc pl-5 text-xs space-y-1 text-slate-600 dark:text-slate-300">
+                    ${m.incorrectExplanations.map((ex, i) => i !== m.correctIndex ? `<li><strong>${String.fromCharCode(65 + i)}:</strong> ${esc(ex)}</li>` : '').join('')}
+                  </ul>
+                  ${m.pearl ? `<div class="p-2.5 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-xs"><strong>Exam Pearl:</strong> ${esc(m.pearl)}</div>` : ''}
+                  <div class="text-xs text-slate-500 pt-1">Reference: <em>${esc(m.reference)}</em></div>
+                </div>
+              ` : ''}
+
+              <div class="flex items-center justify-between pt-2">
+                <button type="button" id="mcqPrevBtn" ${uiState.mcqIndex === 0 ? 'disabled' : ''} class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm disabled:opacity-40">Previous</button>
+                <span class="text-xs text-slate-500">${uiState.mcqIndex + 1} / ${list.length}</span>
+                <button type="button" id="mcqNextBtn" ${uiState.mcqIndex >= list.length - 1 ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-navy-700 text-white text-sm disabled:opacity-40">Next</button>
+              </div>
+            </div>
+          ` : `<div class="bg-white dark:bg-slate-900 rounded-2xl p-8 text-center text-sm text-slate-500">No MCQs match the selected filters.</div>`}
+        </div>
+      `;
+    }
+
+    function bindMCQEvents() {
+      if (uiState.mcqMode === 'exam' && uiState.activeExam) {
+        document.querySelectorAll('[data-exam-opt]').forEach(b => b.addEventListener('click', () => {
+          const q = uiState.activeExam.questions[uiState.mcqIndex];
+          uiState.activeExam.answers[q.id] = Number(b.getAttribute('data-exam-opt'));
+          state.unfinishedExam = { questions: uiState.activeExam.questions, answers: uiState.activeExam.answers, negativeMarking: uiState.activeExam.negativeMarking, startTime: uiState.activeExam.startTime, remainingSec: uiState.activeExam.remainingSec };
+          saveState();
+          renderMain();
+        }));
+        document.getElementById('examPrevBtn')?.addEventListener('click', () => { uiState.mcqIndex--; renderMain(); });
+        document.getElementById('examNextBtn')?.addEventListener('click', () => { uiState.mcqIndex++; renderMain(); });
+        document.getElementById('submitExamBtn')?.addEventListener('click', finishTimedExam);
+        return;
+      }
+
+      document.getElementById('toggleMcqFlashcardBtn')?.addEventListener('click', () => {
+        uiState.mcqMode = uiState.mcqMode === 'flashcard' ? 'practice' : 'flashcard';
+        uiState.mcqShowAnswer = false;
+        renderMain();
+      });
+      document.getElementById('flipMcqFcBtn')?.addEventListener('click', () => {
+        uiState.mcqShowAnswer = !uiState.mcqShowAnswer;
+        renderMain();
+      });
+      document.getElementById('closeExamReviewBtn')?.addEventListener('click', () => {
+        uiState.mcqMode = 'practice';
+        uiState.lastExamReport = null;
+        renderMain();
+      });
+      document.querySelectorAll('[data-sim-preset]').forEach(b => b.addEventListener('click', () => {
+        const col = b.getAttribute('data-sim-preset');
+        const pool = state.mcqs.filter(m => m.collection === col);
+        const qs = (pool.length ? pool : state.mcqs).slice(0, 10);
+        if (uiState.activeExam?.timerId) clearInterval(uiState.activeExam.timerId);
+        uiState.activeExam = { questions: qs, answers: {}, negativeMarking: col.includes('FCPS'), startTime: Date.now(), remainingSec: qs.length * 60, timerId: null };
+        uiState.activeExam.timerId = setInterval(() => {
+          if (!uiState.activeExam) return;
+          uiState.activeExam.remainingSec -= 1;
+          if (uiState.activeExam.remainingSec <= 0) finishTimedExam();
+          else if (state.activeTab === 'mcqs' && uiState.mcqMode === 'exam') renderMain();
+        }, 1000);
+        uiState.mcqMode = 'exam'; uiState.mcqIndex = 0; renderMain();
+      }));
+      document.getElementById('mcqCollectionFilter')?.addEventListener('change', e => {
+        uiState.mcqFilterCollection = e.target.value; uiState.mcqIndex = 0; uiState.mcqShowAnswer = false; renderMain();
+      });
+      document.getElementById('resumeExamBtn')?.addEventListener('click', () => {
+        if (!state.unfinishedExam) return;
+        uiState.activeExam = { ...state.unfinishedExam, timerId: null };
+        uiState.activeExam.timerId = setInterval(() => {
+          if (!uiState.activeExam) return;
+          uiState.activeExam.remainingSec -= 1;
+          state.unfinishedExam = { questions: uiState.activeExam.questions, answers: uiState.activeExam.answers, negativeMarking: uiState.activeExam.negativeMarking, startTime: uiState.activeExam.startTime, remainingSec: uiState.activeExam.remainingSec };
+          if (uiState.activeExam.remainingSec <= 0) finishTimedExam();
+          else if (state.activeTab === 'mcqs' && uiState.mcqMode === 'exam') renderMain();
+        }, 1000);
+        uiState.mcqMode = 'exam';
+        uiState.mcqIndex = 0;
+        renderMain();
+      });
+      document.getElementById('mcqSubjectFilter')?.addEventListener('change', e => {
+        uiState.mcqFilterSubject = e.target.value; uiState.mcqIndex = 0; uiState.mcqShowAnswer = false; renderMain();
+      });
+      document.getElementById('mcqDiffFilter')?.addEventListener('change', e => {
+        uiState.mcqFilterDifficulty = e.target.value; uiState.mcqIndex = 0; uiState.mcqShowAnswer = false; renderMain();
+      });
+      document.querySelectorAll('[data-mcq-opt]').forEach(b => b.addEventListener('click', () => {
+        if (uiState.mcqShowAnswer) return;
+        const list = getFilteredMcqs();
+        const m = list[uiState.mcqIndex];
+        const idx = Number(b.getAttribute('data-mcq-opt'));
+        uiState.mcqSelected = idx;
+        uiState.mcqShowAnswer = true;
+        state.userAnswers.push({
+          mcqId: m.id, subject: m.subject, topic: m.topic,
+          selectedIndex: idx, correct: idx === m.correctIndex,
+          timestamp: new Date().toISOString()
+        });
+        saveState();
+        renderMain();
+      }));
+      document.getElementById('mcqPrevBtn')?.addEventListener('click', () => { uiState.mcqIndex--; uiState.mcqShowAnswer = false; uiState.mcqSelected = null; renderMain(); });
+      document.getElementById('mcqNextBtn')?.addEventListener('click', () => { uiState.mcqIndex++; uiState.mcqShowAnswer = false; uiState.mcqSelected = null; renderMain(); });
+      document.getElementById('bookmarkMcqBtn')?.addEventListener('click', () => {
+        const m = getFilteredMcqs()[uiState.mcqIndex];
+        const i = state.bookmarks.mcqs.indexOf(m.id);
+        if (i >= 0) state.bookmarks.mcqs.splice(i, 1); else state.bookmarks.mcqs.push(m.id);
+        saveState();
+        renderMain();
+      });
+      document.getElementById('reportMcqBtn')?.addEventListener('click', () => {
+        const m = getFilteredMcqs()[uiState.mcqIndex];
+        state.reportedMcqs.push({ mcqId: m.id, reason: 'Flagged by learner for review', timestamp: new Date().toISOString() });
+        saveState();
+        showToast(`Reported ${m.id} to Admin review queue.`, 'warn');
+      });
+      document.getElementById('repeatWrongBtn')?.addEventListener('click', () => {
+        const wrongIds = new Set(state.userAnswers.filter(a => !a.correct).map(a => a.mcqId));
+        if (wrongIds.size === 0) { showToast('No wrong answers recorded yet.', 'info'); return; }
+        const firstWrongIdx = state.mcqs.findIndex(m => wrongIds.has(m.id));
+        uiState.mcqFilterSubject = 'All'; uiState.mcqFilterDifficulty = 'All';
+        uiState.mcqIndex = Math.max(0, firstWrongIdx); uiState.mcqShowAnswer = false;
+        renderMain();
+      });
+      document.getElementById('openExamBuilderBtn')?.addEventListener('click', () => {
+        openModal(`
+          <h3 class="text-lg font-bold mb-3">Custom Timed Exam Builder</h3>
+          <form id="examBuilderForm" class="space-y-3 text-sm">
+            <div><label class="block text-xs font-semibold mb-1">Number of Questions (max ${state.mcqs.length})</label>
+            <input name="count" type="number" min="1" max="${state.mcqs.length}" value="${Math.min(5, state.mcqs.length)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent" /></div>
+            <div><label class="block text-xs font-semibold mb-1">Time Limit (minutes)</label>
+            <input name="mins" type="number" min="1" max="180" value="10" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent" /></div>
+            <label class="flex items-center gap-2"><input type="checkbox" name="neg" /> Enable Negative Marking (-0.25 per wrong answer)</label>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-teal-600 text-white font-semibold">Start Exam</button>
+            </div>
+          </form>
+        `);
+        document.getElementById('examBuilderForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const count = Math.min(state.mcqs.length, Math.max(1, Number(fd.get('count'))));
+          const mins = Math.max(1, Number(fd.get('mins')));
+          const shuffled = [...state.mcqs].sort(() => Math.random() - 0.5).slice(0, count);
+          if (uiState.activeExam?.timerId) clearInterval(uiState.activeExam.timerId);
+          uiState.activeExam = {
+            questions: shuffled, answers: {}, negativeMarking: Boolean(fd.get('neg')),
+            startTime: Date.now(), remainingSec: mins * 60, timerId: null
+          };
+          uiState.activeExam.timerId = setInterval(() => {
+            if (!uiState.activeExam) return;
+            uiState.activeExam.remainingSec -= 1;
+            if (uiState.activeExam.remainingSec <= 0) finishTimedExam();
+            else if (state.activeTab === 'mcqs' && uiState.mcqMode === 'exam') renderMain();
+          }, 1000);
+          uiState.mcqMode = 'exam';
+          uiState.mcqIndex = 0;
+          closeModal();
+          renderMain();
+        });
+      });
+    }
+
+    function finishTimedExam() {
+      const ex = uiState.activeExam;
+      if (!ex) return;
+      clearInterval(ex.timerId);
+      let correct = 0, wrong = 0;
+      ex.questions.forEach(q => {
+        const sel = ex.answers[q.id];
+        if (sel !== undefined) {
+          const isOk = sel === q.correctIndex;
+          if (isOk) correct++; else wrong++;
+          state.userAnswers.push({ mcqId: q.id, subject: q.subject, topic: q.topic, selectedIndex: sel, correct: isOk, timestamp: new Date().toISOString() });
+        }
+      });
+      const rawScore = ex.negativeMarking ? Math.max(0, correct - wrong * 0.25) : correct;
+      const pct = Math.round((rawScore / ex.questions.length) * 100);
+      const durationSec = Math.round((Date.now() - ex.startTime) / 1000);
+      state.examAttempts.unshift({
+        id: 'EX-' + Date.now(), title: `Timed Mock (${ex.questions.length} Qs)`,
+        total: ex.questions.length, correct, scorePct: pct,
+        durationSec,
+        timestamp: new Date().toISOString()
+      });
+      uiState.lastExamReport = {
+        total: ex.questions.length, correct, pct, durationSec, negativeMarking: ex.negativeMarking,
+        items: ex.questions.map(q => ({ q, sel: ex.answers[q.id], isOk: ex.answers[q.id] === q.correctIndex }))
+      };
+      uiState.activeExam = null;
+      state.unfinishedExam = null;
+      uiState.mcqMode = 'review';
+      saveState();
+      showToast(`Exam graded: ${correct}/${ex.questions.length} correct (${pct}%).`, 'success');
+      renderMain();
+    }
+
+    // --- ONE-LINER BANK ---
+    function viewOneLiners() {
+      const subjects = ['All', ...new Set(state.oneLiners.map(o => o.subject))];
+      const list = state.oneLiners.filter(o => uiState.oneLinerSubject === 'All' || o.subject === uiState.oneLinerSubject);
+      const daily = state.oneLiners[new Date().getDate() % state.oneLiners.length];
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 class="text-2xl font-bold text-navy-700 dark:text-white">High-Yield One-Liner Bank</h1>
+              <p class="text-sm text-slate-500 dark:text-slate-400">Rapid revision pearls, anatomical measurements, antidotes, and surgical rules (${state.oneLiners.length} items).</p>
+            </div>
+            <button type="button" id="toggleRapidOlBtn" class="px-4 py-2 rounded-xl bg-teal-600 text-white text-xs font-semibold">${uiState.oneLinerRapidMode ? 'Exit Rapid Revision' : 'Rapid Revision Mode'}</button>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-gradient-to-r from-navy-700 to-teal-700 text-white">
+            <div class="text-xs font-bold uppercase text-teal-200">Daily One-Liner Challenge</div>
+            <p class="mt-1 text-sm sm:text-base font-medium">${esc(daily.fact)}</p>
+            <div class="text-xs text-teal-200 mt-1">${esc(daily.subject)} • ${esc(daily.topic)}</div>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            ${subjects.map(s => `<button type="button" data-ol-subj="${esc(s)}" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${uiState.oneLinerSubject === s ? 'bg-navy-700 text-white dark:bg-teal-600' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800'}">${esc(s)}</button>`).join('')}
+          </div>
+
+          ${uiState.oneLinerRapidMode && list.length ? (() => {
+            const cur = list[uiState.oneLinerRapidIndex % list.length];
+            return `
+              <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-8 text-center space-y-4">
+                <div class="text-xs font-bold uppercase text-teal-600">${esc(cur.subject)} • ${esc(cur.topic)}</div>
+                <p class="text-lg font-semibold">${esc(cur.fact)}</p>
+                <button type="button" id="nextRapidOlBtn" class="px-5 py-2 rounded-xl bg-navy-700 text-white text-sm font-semibold">Next Pearl &rarr;</button>
+              </div>
+            `;
+          })() : `
+            <div class="grid md:grid-cols-2 gap-3">
+              ${list.map(o => `
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex items-start justify-between gap-3">
+                  <div>
+                    <div class="text-xs font-bold text-teal-600 dark:text-teal-400">${esc(o.subject)} • ${esc(o.topic)}</div>
+                    <p class="text-sm mt-1">${esc(o.fact)}</p>
+                  </div>
+                  <button type="button" data-bm-ol="${esc(o.id)}" class="text-sm shrink-0">${state.bookmarks.oneLiners.includes(o.id) ? '★' : '☆'}</button>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+    function bindOneLinerEvents() {
+      document.querySelectorAll('[data-ol-subj]').forEach(b => b.addEventListener('click', () => {
+        uiState.oneLinerSubject = b.getAttribute('data-ol-subj'); uiState.oneLinerRapidIndex = 0; renderMain();
+      }));
+      document.getElementById('toggleRapidOlBtn')?.addEventListener('click', () => { uiState.oneLinerRapidMode = !uiState.oneLinerRapidMode; renderMain(); });
+      document.getElementById('nextRapidOlBtn')?.addEventListener('click', () => { uiState.oneLinerRapidIndex++; renderMain(); });
+      document.querySelectorAll('[data-bm-ol]').forEach(b => b.addEventListener('click', () => {
+        const id = b.getAttribute('data-bm-ol');
+        const idx = state.bookmarks.oneLiners.indexOf(id);
+        if (idx >= 0) state.bookmarks.oneLiners.splice(idx, 1); else state.bookmarks.oneLiners.push(id);
+        saveState(); renderMain();
+      }));
+    }
+
+    // --- MEDICAL LIBRARY ---
+    function viewLibrary() {
+      return `
+        <div class="space-y-5">
+          <div>
+            <h1 class="text-2xl font-bold text-navy-700 dark:text-white">Structured Medical Library</h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Recognized standard textbook &amp; curriculum references. Copyright respected — original summaries and attributed references only.</p>
+          </div>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${state.library.map(b => `
+              <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-2">
+                <div class="text-xs font-bold uppercase text-teal-600 dark:text-teal-400">${esc(b.specialty)} • ${esc(b.edition)}</div>
+                <h3 class="font-bold text-base">${esc(b.title)}</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">${esc(b.summary)}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+    function bindLibraryEvents() {}
+
+    // --- MY PROGRESS & ANALYTICS ---
+    function viewProgress() {
+      const s = computeStats();
+      return `
+        <div class="space-y-6">
+          <div>
+            <h1 class="text-2xl font-bold text-navy-700 dark:text-white">My Learning Progress &amp; Analytics</h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400">All statistics are computed strictly from your recorded attempts and exam sessions.</p>
+          </div>
+
+          <div class="grid lg:grid-cols-2 gap-5">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+              <h3 class="font-bold text-base mb-3">Subject-Wise Accuracy (%)</h3>
+              <div class="relative h-72">
+                <canvas id="subjectAccuracyChart"></canvas>
+              </div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-3">
+              <h3 class="font-bold text-base">Recent Exam Attempts</h3>
+              ${state.examAttempts.length === 0 ? `<p class="text-sm text-slate-500">No timed exams completed yet.</p>` : `
+                <div class="space-y-2">
+                  ${state.examAttempts.slice(0, 6).map(e => `
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 flex items-center justify-between text-sm">
+                      <div><div class="font-semibold">${esc(e.title)}</div><div class="text-xs text-slate-500">${new Date(e.timestamp).toLocaleString()}</div></div>
+                      <span class="font-bold text-teal-600 dark:text-teal-400">${e.scorePct}%</span>
+                    </div>
+                  `).join('')}
+                </div>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    function bindProgressEvents() {
+      const ctx = document.getElementById('subjectAccuracyChart');
+      if (!ctx || typeof Chart === 'undefined') return;
+      const s = computeStats();
+      const labels = Object.keys(s.bySubject);
+      const data = labels.map(l => Math.round((s.bySubject[l].correct / s.bySubject[l].total) * 100));
+      uiState.activeChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels.length ? labels : ['No Attempts Yet'],
+          datasets: [{ label: 'Accuracy %', data: data.length ? data : [0], backgroundColor: '#0d9488', borderRadius: 8 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } } }
+      });
+    }
+
+    // --- PROFILE & AUTHENTICATION ---
+    function viewProfile() {
+      return `
+        <div class="max-w-3xl mx-auto space-y-6">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h1 class="text-2xl font-bold text-navy-700 dark:text-white">User Profile &amp; Account</h1>
+                <p class="text-xs text-slate-500">Role-based access (Student, Teacher, Premium, Admin) saved in browser storage.</p>
+              </div>
+              <button type="button" id="openSubsFromProfile" class="px-3.5 py-1.5 rounded-xl bg-teal-600 text-white text-xs font-semibold">Manage Subscription</button>
+            </div>
+
+            <form id="profileForm" class="space-y-4 text-sm">
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div><label class="block text-xs font-semibold mb-1">Full Name</label><input name="name" required value="${esc(state.user.name)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent" /></div>
+                <div><label class="block text-xs font-semibold mb-1">Email Address</label><input name="email" type="email" value="${esc(state.user.email)}" placeholder="doctor@example.com" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent" /></div>
+                <div><label class="block text-xs font-semibold mb-1">Educational Level / Specialty</label>
+                  <select name="level" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+                    ${['1st Year MBBS', '2nd Year MBBS', '3rd Year MBBS', '4th Year MBBS', 'Final Year MBBS', 'House Officer', 'FCPS Part 1 Candidate', 'PG Resident', 'Specialist'].map(l => `<option ${state.user.level === l ? 'selected' : ''}>${l}</option>`).join('')}
+                  </select>
+                </div>
+                <div><label class="block text-xs font-semibold mb-1">Role (RBAC)</label>
+                  <select name="role" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+                    ${['student', 'teacher', 'premium', 'admin'].map(r => `<option value="${r}" ${state.user.role === r ? 'selected' : ''}>${r.toUpperCase()}</option>`).join('')}
+                  </select>
+                </div>
+                <div><label class="block text-xs font-semibold mb-1">Daily MCQ Target</label><input name="dailyTarget" type="number" min="5" max="200" value="${state.user.dailyTarget}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent" /></div>
+              </div>
+              <div class="flex flex-wrap gap-3 pt-2">
+                <button type="submit" class="px-5 py-2 rounded-xl bg-navy-700 text-white font-semibold">Save Profile</button>
+                <button type="button" id="openAdminBtn" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 font-semibold">Open Admin Panel</button>
+                <button type="button" id="resetAccountBtn" class="px-4 py-2 rounded-xl text-rose-600 border border-rose-200 dark:border-rose-800 font-semibold ml-auto">Delete / Reset Local Data</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+    function bindProfileEvents() {
+      document.getElementById('profileForm')?.addEventListener('submit', e => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        state.user.name = fd.get('name');
+        state.user.email = fd.get('email');
+        state.user.level = fd.get('level');
+        state.user.role = fd.get('role');
+        state.user.dailyTarget = Number(fd.get('dailyTarget')) || 20;
+        state.user.loggedIn = true;
+        saveState(); renderNav();
+        showToast('Profile saved.', 'success');
+      });
+      document.getElementById('openSubsFromProfile')?.addEventListener('click', () => setTab('subscriptions'));
+      document.getElementById('openAdminBtn')?.addEventListener('click', () => setTab('admin'));
+      document.getElementById('resetAccountBtn')?.addEventListener('click', () => {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        state = loadInitialState();
+        saveState(); renderNav(); renderMain();
+        showToast('All local progress & account data reset.', 'warn');
+      });
+    }
+
+    // --- ADMIN PANEL & MEGA QUESTION BANK ENGINE ---
+    function viewAdmin() {
+      const allMcqs = state.mcqs;
+      const allOls = state.oneLiners;
+      const publishedMcqs = allMcqs.filter(m => !m.status || m.status === 'published').length;
+      const approvedMcqs = allMcqs.filter(m => m.status === 'approved' || m.status === 'published' || !m.status).length;
+      const pendingCount = state.pendingQuestions.length;
+      const totalTargetMcqs = Q_COLLECTIONS.filter(c => c.type === 'mcq').reduce((s, c) => s + c.target, 0);
+      const totalTargetOls = Q_COLLECTIONS.filter(c => c.type === 'oneliner').reduce((s, c) => s + c.target, 0);
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-2xl font-bold text-navy-700 dark:text-white">Question Bank Management &amp; AI Generation Engine</h1>
+              <p class="text-xs text-slate-500">Role: <strong>${esc(state.user.role.toUpperCase())}</strong> • Real Database Counts (Zero Hardcoded Progress)</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="exportMcqJsonBtn" class="px-3.5 py-2 rounded-xl bg-navy-700 text-white text-xs font-semibold">Export MCQs (JSON)</button>
+              <button type="button" id="exportOlJsonBtn" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold">Export One-Liners (JSON)</button>
+            </div>
+          </div>
+
+          <!-- Real Database Count KPIs -->
+          <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+              <div class="text-[11px] text-slate-500">Actual / Target MCQs</div>
+              <div class="text-xl font-bold text-navy-700 dark:text-white mt-1">${allMcqs.length} <span class="text-xs font-normal text-slate-400">/ ${totalTargetMcqs.toLocaleString()}</span></div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+              <div class="text-[11px] text-slate-500">Approved &amp; Published MCQs</div>
+              <div class="text-xl font-bold text-teal-600 mt-1">${publishedMcqs} <span class="text-xs font-normal text-slate-400">(${approvedMcqs} approved)</span></div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+              <div class="text-[11px] text-slate-500">Actual / Target One-Liners</div>
+              <div class="text-xl font-bold text-navy-700 dark:text-white mt-1">${allOls.length} <span class="text-xs font-normal text-slate-400">/ ${totalTargetOls.toLocaleString()}</span></div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+              <div class="text-[11px] text-slate-500">Pending Review Queue</div>
+              <div class="text-xl font-bold text-amber-600 mt-1">${pendingCount}</div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+              <div class="text-[11px] text-slate-500">Duplicates Blocked</div>
+              <div class="text-xl font-bold text-rose-600 mt-1">${state.duplicatesBlocked}</div>
+            </div>
+          </div>
+
+          <!-- Collection & Academic Year Progress -->
+          <div class="grid lg:grid-cols-2 gap-5">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-3">
+              <h3 class="font-bold text-base">Structured Collections (Actual vs Target)</h3>
+              <div class="space-y-2 max-h-64 overflow-y-auto pr-1 scrollbar-thin text-xs">
+                ${Q_COLLECTIONS.map(c => {
+                  const actual = c.type === 'mcq'
+                    ? allMcqs.filter(m => m.collection === c.id).length
+                    : allOls.filter(o => o.collection === c.id).length;
+                  const pct = Math.min(100, ((actual / c.target) * 100)).toFixed(3);
+                  return `
+                    <div>
+                      <div class="flex justify-between mb-1"><span class="font-semibold">${esc(c.id)}</span><span>${actual} / ${c.target.toLocaleString()} (${pct}%)</span></div>
+                      <div class="h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-teal-600" style="width:${Math.max(actual > 0 ? 1 : 0, Number(pct))}%"></div></div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-3">
+              <h3 class="font-bold text-base">MBBS Academic Year Progress</h3>
+              <div class="space-y-2.5 text-xs">
+                ${MBBS_YEAR_TARGETS.map(y => {
+                  const mCount = allMcqs.filter(m => m.academicLevel === y.year).length;
+                  const oCount = allOls.filter(o => o.academicLevel === y.year).length;
+                  return `
+                    <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 flex items-center justify-between">
+                      <span class="font-semibold">${esc(y.year)}</span>
+                      <span>MCQs: <strong>${mCount}</strong> / ${y.mcqTarget.toLocaleString()} • One-Liners: <strong>${oCount}</strong> / ${y.olTarget.toLocaleString()}</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- AI Question Generation Engine (Batch) -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
+            <div>
+              <h3 class="font-bold text-base">AI Question Generation Engine (Batch &amp; Anti-Duplication)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Generates unique, non-duplicate items into the Pending Review Queue using verified local templates. Generating 100–1,000+ novel clinical vignettes per batch requires connecting an external LLM API endpoint.</p>
+            </div>
+            <form id="batchGenForm" class="grid sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
+              <select name="collection" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+                ${Q_COLLECTIONS.map(c => `<option value="${esc(c.id)}">${esc(c.id)}</option>`).join('')}
+              </select>
+              <select name="academicLevel" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+                ${['1st Year MBBS', '2nd Year MBBS', '3rd Year MBBS', '4th Year MBBS', 'Final Year MBBS', 'FCPS Part 1', 'FCPS Part 2', 'Postgraduate Surgery', 'Postgraduate Medicine'].map(l => `<option>${esc(l)}</option>`).join('')}
+              </select>
+              <select name="type" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+                <option value="mcq">MCQs</option>
+                <option value="oneliner">One-Liners</option>
+              </select>
+              <select name="difficultyLevel" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+                <option value="1">Level 1: Basic</option>
+                <option value="2">Level 2: Intermediate</option>
+                <option value="3">Level 3: Difficult</option>
+                <option value="4">Level 4: Very Difficult (FCPS)</option>
+              </select>
+              <select name="batchSize" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+                <option value="5">Batch: 5 items</option>
+                <option value="10">Batch: 10 items</option>
+                <option value="100">Batch: 100 items (API req.)</option>
+                <option value="500">Batch: 500 items (API req.)</option>
+                <option value="1000">Batch: 1,000 items (API req.)</option>
+              </select>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold">Run Batch</button>
+            </form>
+
+            ${state.pendingQuestions.length > 0 ? `
+              <div class="pt-2 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-amber-600">${state.pendingQuestions.length} Item(s) Pending Review</span>
+                  <button type="button" id="approveAllPendingBtn" class="px-3 py-1.5 rounded-lg bg-teal-600 text-white text-xs font-semibold">Approve &amp; Publish All</button>
+                </div>
+                <div class="max-h-60 overflow-y-auto space-y-2 scrollbar-thin">
+                  ${state.pendingQuestions.map((p, idx) => `
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex items-start justify-between gap-3 text-xs">
+                      <div>
+                        <div class="font-bold">${esc(p.collection)} • ${esc(p.subject)} • Level ${p.difficultyLevel}</div>
+                        <div class="mt-0.5">${esc(p.type === 'mcq' ? p.question : p.fact)}</div>
+                      </div>
+                      <div class="flex gap-1.5 shrink-0">
+                        <button type="button" data-edit-pending="${idx}" class="px-2.5 py-1 rounded bg-navy-700 text-white font-semibold">Edit</button>
+                        <button type="button" data-approve-pending="${idx}" class="px-2.5 py-1 rounded bg-teal-600 text-white font-semibold">Publish</button>
+                        <button type="button" data-discard-pending="${idx}" class="px-2.5 py-1 rounded bg-rose-600 text-white font-semibold">Discard</button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- Manual Add & Bulk JSON Import -->
+          <div class="grid lg:grid-cols-2 gap-5">
+            <form id="adminAddMcqForm" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-3 text-sm">
+              <h3 class="font-bold text-base">Add Verified MCQ (With Anti-Duplication Check)</h3>
+              <div class="grid grid-cols-2 gap-2">
+                <select name="collection" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs">
+                  ${Q_COLLECTIONS.filter(c => c.type === 'mcq').map(c => `<option value="${esc(c.id)}">${esc(c.id)}</option>`).join('')}
+                </select>
+                <input required name="academicLevel" placeholder="Academic Level (e.g., 4th Year MBBS)" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-xs" />
+                <input required name="subject" placeholder="Subject (e.g., Anatomy)" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-xs" />
+                <select name="difficulty" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs">
+                  <option>Easy</option><option>Moderate</option><option>Difficult</option><option>Very Difficult</option>
+                </select>
+              </div>
+              <textarea required name="question" rows="2" placeholder="Question stem..." class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-xs"></textarea>
+              <div class="grid grid-cols-2 gap-2">
+                <input required name="optA" placeholder="Option A" class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-xs" />
+                <input required name="optB" placeholder="Option B" class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-xs" />
+                <input required name="optC" placeholder="Option C" class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-xs" />
+                <input required name="optD" placeholder="Option D" class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-xs" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <select name="correctIndex" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs">
+                  <option value="0">Correct: A</option><option value="1">Correct: B</option><option value="2">Correct: C</option><option value="3">Correct: D</option>
+                </select>
+                <input required name="reference" placeholder="Verified Textbook & Chapter" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-xs" />
+              </div>
+              <input name="pearl" placeholder="Important Examination Pearl" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-xs" />
+              <textarea required name="explanation" rows="2" placeholder="Detailed explanation..." class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-xs"></textarea>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-teal-600 text-white font-semibold text-xs">Publish MCQ</button>
+            </form>
+
+            <div class="space-y-4">
+              <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-2 text-sm">
+                <h3 class="font-bold text-base">Bulk Import MCQs (JSON with Duplicate Filter)</h3>
+                <p class="text-xs text-slate-500">Upload a JSON array of MCQ objects; duplicates are automatically skipped.</p>
+                <input id="adminImportMcqFile" type="file" accept=".json" class="text-xs" />
+              </div>
+              <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-2 text-sm">
+                <h3 class="font-bold text-base">Generation History &amp; Reported Queue</h3>
+                <div class="text-xs text-slate-500">Reported questions: <strong>${state.reportedMcqs.length}</strong></div>
+                ${state.reportedMcqs.map(r => `<div class="text-xs p-2 rounded bg-rose-50 dark:bg-rose-900/20">${esc(r.mcqId)} — ${esc(r.reason)}</div>`).join('')}
+                <div class="text-xs font-bold pt-2">Recent Batch Runs (${state.generationHistory.length})</div>
+                <div class="max-h-32 overflow-y-auto space-y-1 text-xs">
+                  ${state.generationHistory.slice(0, 6).map(g => `<div class="p-2 rounded bg-slate-50 dark:bg-slate-800">${esc(g.collection)} (${esc(g.type)}): <strong>+${g.generated}</strong> added, ${g.duplicatesBlocked} dupes skipped</div>`).join('') || '<div class="text-slate-400">No batch runs yet.</div>'}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindAdminEvents() {
+      document.getElementById('batchGenForm')?.addEventListener('submit', e => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const collection = fd.get('collection');
+        const academicLevel = fd.get('academicLevel');
+        const type = fd.get('type');
+        const difficultyLevel = Number(fd.get('difficultyLevel'));
+        const requested = Number(fd.get('batchSize'));
+
+        const pool = BATCH_CURATED_TEMPLATES[type] || [];
+        const existingTexts = type === 'mcq'
+          ? [...state.mcqs.map(m => m.question), ...state.pendingQuestions.filter(p => p.type === 'mcq').map(p => p.question)]
+          : [...state.oneLiners.map(o => o.fact), ...state.pendingQuestions.filter(p => p.type === 'oneliner').map(p => p.fact)];
+
+        let added = 0, blocked = 0;
+        for (const tpl of pool) {
+          if (added >= requested) break;
+          const text = type === 'mcq' ? tpl.question : tpl.fact;
+          if (isNearDuplicate(text, existingTexts)) {
+            blocked++;
+            continue;
+          }
+          existingTexts.push(text);
+          if (type === 'mcq') {
+            state.pendingQuestions.push({
+              ...tpl,
+              id: 'PEND-MCQ-' + Date.now() + '-' + added,
+              type: 'mcq',
+              collection,
+              academicLevel,
+              difficultyLevel,
+              difficulty: difficultyLevel === 1 ? 'Easy' : difficultyLevel === 2 ? 'Moderate' : difficultyLevel === 3 ? 'Difficult' : 'Very Difficult',
+              incorrectExplanations: tpl.options.map((_, i) => i === tpl.correctIndex ? 'Correct answer.' : 'Incorrect option — review explanation.'),
+              status: 'generated'
+            });
+          } else {
+            state.pendingQuestions.push({
+              ...tpl,
+              id: 'PEND-OL-' + Date.now() + '-' + added,
+              type: 'oneliner',
+              collection,
+              academicLevel,
+              difficultyLevel,
+              status: 'generated'
+            });
+          }
+          added++;
+        }
+
+        state.duplicatesBlocked += blocked;
+        state.generationHistory.unshift({
+          timestamp: new Date().toISOString(),
+          collection, type, requested, generated: added, duplicatesBlocked: blocked
+        });
+        saveState();
+        if (requested > pool.length) {
+          showToast(`Added ${added} unique local items to review queue (${blocked} duplicates blocked). Connect an LLM API key for ${requested}-item novel batches.`, 'info');
+        } else {
+          showToast(`Generated ${added} unique item(s) to Pending Review (${blocked} duplicates blocked).`, 'success');
+        }
+        renderMain();
+      });
+
+      document.getElementById('approveAllPendingBtn')?.addEventListener('click', () => {
+        state.pendingQuestions.forEach(p => {
+          if (p.type === 'mcq') {
+            state.mcqs.push({ ...p, id: 'MCQ-' + String(state.mcqs.length + 1).padStart(3, '0'), status: 'published' });
+          } else {
+            state.oneLiners.push({ ...p, id: 'OL-' + String(state.oneLiners.length + 1).padStart(3, '0'), status: 'published' });
+          }
+        });
+        const count = state.pendingQuestions.length;
+        state.pendingQuestions = [];
+        saveState();
+        showToast(`Approved and published ${count} item(s).`, 'success');
+        renderMain();
+      });
+
+      document.querySelectorAll('[data-edit-pending]').forEach(b => b.addEventListener('click', () => {
+        const idx = Number(b.getAttribute('data-edit-pending'));
+        const p = state.pendingQuestions[idx];
+        openModal(`
+          <h3 class="text-lg font-bold mb-3">Edit Pending Item Before Publishing</h3>
+          <form id="editPendingForm" class="space-y-3 text-sm">
+            <input required name="subject" value="${esc(p.subject)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent" />
+            <textarea required name="text" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent">${esc(p.type === 'mcq' ? p.question : p.fact)}</textarea>
+            <input name="pearl" value="${esc(p.pearl || '')}" placeholder="Exam Pearl" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent" />
+            <div class="flex justify-end gap-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-teal-600 text-white font-semibold">Save Changes</button>
+            </div>
+          </form>
+        `);
+        document.getElementById('editPendingForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          p.subject = fd.get('subject');
+          if (p.type === 'mcq') p.question = fd.get('text'); else p.fact = fd.get('text');
+          p.pearl = fd.get('pearl');
+          saveState(); closeModal(); showToast('Pending item updated.', 'success'); renderMain();
+        });
+      }));
+      document.querySelectorAll('[data-approve-pending]').forEach(b => b.addEventListener('click', () => {
+        const idx = Number(b.getAttribute('data-approve-pending'));
+        const p = state.pendingQuestions.splice(idx, 1)[0];
+        if (p.type === 'mcq') state.mcqs.push({ ...p, id: 'MCQ-' + String(state.mcqs.length + 1).padStart(3, '0'), status: 'published' });
+        else state.oneLiners.push({ ...p, id: 'OL-' + String(state.oneLiners.length + 1).padStart(3, '0'), status: 'published' });
+        saveState(); showToast('Item published.', 'success'); renderMain();
+      }));
+
+      document.querySelectorAll('[data-discard-pending]').forEach(b => b.addEventListener('click', () => {
+        const idx = Number(b.getAttribute('data-discard-pending'));
+        state.pendingQuestions.splice(idx, 1);
+        saveState(); renderMain();
+      }));
+
+      document.getElementById('adminAddMcqForm')?.addEventListener('submit', e => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const qText = fd.get('question');
+        if (isNearDuplicate(qText, state.mcqs.map(m => m.question))) {
+          state.duplicatesBlocked += 1;
+          saveState();
+          showToast('Duplicate or near-duplicate question detected and blocked.', 'error');
+          renderMain();
+          return;
+        }
+        const diff = fd.get('difficulty');
+        state.mcqs.push({
+          id: 'MCQ-' + String(state.mcqs.length + 1).padStart(3, '0'),
+          collection: fd.get('collection'),
+          academicLevel: fd.get('academicLevel'),
+          subject: fd.get('subject'), topic: 'Admin Added', category: fd.get('academicLevel'),
+          difficulty: diff,
+          difficultyLevel: diff === 'Easy' ? 1 : diff === 'Moderate' ? 2 : diff === 'Difficult' ? 3 : 4,
+          question: qText,
+          options: [fd.get('optA'), fd.get('optB'), fd.get('optC'), fd.get('optD')],
+          correctIndex: Number(fd.get('correctIndex')),
+          explanation: fd.get('explanation'),
+          incorrectExplanations: ['See explanation.', 'See explanation.', 'See explanation.', 'See explanation.'],
+          pearl: fd.get('pearl') || 'Key examination concept.',
+          reference: fd.get('reference'),
+          status: 'published'
+        });
+        saveState(); showToast('MCQ verified & published to bank.', 'success'); renderMain();
+      });
+
+      document.getElementById('exportMcqJsonBtn')?.addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state.mcqs, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'medsurge_mcqs.json'; a.click();
+      });
+      document.getElementById('exportOlJsonBtn')?.addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state.oneLiners, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'medsurge_oneliners.json'; a.click();
+      });
+      document.getElementById('adminImportMcqFile')?.addEventListener('change', e => {
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const arr = JSON.parse(r.result);
+            if (Array.isArray(arr)) {
+              let imported = 0, blocked = 0;
+              const existing = state.mcqs.map(m => m.question);
+              arr.forEach(item => {
+                if (item.question && !isNearDuplicate(item.question, existing)) {
+                  existing.push(item.question);
+                  state.mcqs.push({ status: 'published', collection: 'MBBS_MCQs', ...item });
+                  imported++;
+                } else { blocked++; }
+              });
+              state.duplicatesBlocked += blocked;
+              saveState(); showToast(`Imported ${imported} unique MCQs (${blocked} duplicates skipped).`, 'success'); renderMain();
+            }
+          } catch (err) { showToast('Invalid JSON file.', 'error'); }
+        };
+        r.readAsText(f);
+      });
+    }
+
+    // --- SUBSCRIPTIONS ---
+    function viewSubscriptions() {
+      const plans = [
+        { name: 'Free', price: 'PKR 0 / mo', desc: 'Core MBBS notes, sample MCQs, calculators & flashcards.' },
+        { name: 'Premium Monthly', price: 'PKR 1,500 / mo', desc: 'Full question banks, AI Tutor modes, timed mocks & analytics.' },
+        { name: 'Premium Yearly', price: 'PKR 12,000 / yr', desc: 'Best value for FCPS Part 1/2 & full-year MBBS prep.' }
+      ];
+      return `
+        <div class="max-w-4xl mx-auto space-y-5">
+          <div>
+            <h1 class="text-2xl font-bold text-navy-700 dark:text-white">Subscriptions &amp; Plans</h1>
+            <p class="text-sm text-slate-500">Current Plan: <strong>${esc(state.user.plan)}</strong>. Note: Live payment processing (JazzCash, Easypaisa, PayFast, Stripe) requires server-side payment gateway API keys and webhooks.</p>
+          </div>
+          <div class="grid md:grid-cols-3 gap-4">
+            ${plans.map(p => `
+              <div class="bg-white dark:bg-slate-900 rounded-2xl border ${state.user.plan === p.name ? 'border-teal-500 ring-2 ring-teal-500/20' : 'border-slate-200 dark:border-slate-800'} p-5 flex flex-col justify-between gap-4">
+                <div>
+                  <h3 class="font-bold text-lg">${esc(p.name)}</h3>
+                  <div class="text-2xl font-extrabold text-teal-600 dark:text-teal-400 mt-1">${esc(p.price)}</div>
+                  <p class="text-xs text-slate-500 mt-2">${esc(p.desc)}</p>
+                </div>
+                <button type="button" data-select-plan="${esc(p.name)}" class="w-full py-2 rounded-xl text-sm font-semibold ${state.user.plan === p.name ? 'bg-slate-200 dark:bg-slate-800' : 'bg-navy-700 text-white hover:bg-navy-800'}">
+                  ${state.user.plan === p.name ? 'Current Plan' : 'Select Plan (Preview)'}
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+    function bindSubscriptionEvents() {
+      document.querySelectorAll('[data-select-plan]').forEach(b => b.addEventListener('click', () => {
+        state.user.plan = b.getAttribute('data-select-plan');
+        saveState(); showToast(`Plan switched to ${state.user.plan} (local preview).`, 'info'); renderMain();
+      }));
+    }
+
+    // --- STUDY TOOLS MODAL (Calculators, Pomodoro, Flashcards, Notes) ---
+    function openStudyToolsModal() {
+      const fc = state.flashcards[0];
+      openModal(`
+        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-3 mb-4">
+          <h2 class="text-lg font-bold">Medical Study Tools</h2>
+          <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+        </div>
+        <div class="space-y-5 text-sm">
+          <!-- Medical Calculators -->
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 space-y-3">
+            <h3 class="font-bold">Clinical Calculators (BMI &amp; MAP)</h3>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div class="space-y-1.5">
+                <div class="text-xs font-semibold">BMI Calculator</div>
+                <div class="flex gap-2">
+                  <input id="calcWt" type="number" placeholder="Weight (kg)" class="w-1/2 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent text-xs" />
+                  <input id="calcHt" type="number" placeholder="Height (cm)" class="w-1/2 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent text-xs" />
+                </div>
+                <button type="button" id="runBmiBtn" class="px-3 py-1 rounded-lg bg-teal-600 text-white text-xs font-semibold">Calculate BMI</button>
+                <div id="bmiResult" class="text-xs font-semibold text-teal-700 dark:text-teal-300"></div>
+              </div>
+              <div class="space-y-1.5">
+                <div class="text-xs font-semibold">Mean Arterial Pressure (MAP)</div>
+                <div class="flex gap-2">
+                  <input id="calcSbp" type="number" placeholder="SBP" class="w-1/2 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent text-xs" />
+                  <input id="calcDbp" type="number" placeholder="DBP" class="w-1/2 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent text-xs" />
+                </div>
+                <button type="button" id="runMapBtn" class="px-3 py-1 rounded-lg bg-navy-700 text-white text-xs font-semibold">Calculate MAP</button>
+                <div id="mapResult" class="text-xs font-semibold text-navy-700 dark:text-teal-300"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pomodoro Timer -->
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 flex items-center justify-between">
+            <div>
+              <div class="font-bold">Pomodoro Study Timer</div>
+              <div id="pomoDisplay" class="text-2xl font-mono font-bold text-teal-600">${Math.floor(uiState.pomodoro.seconds / 60)}:${String(uiState.pomodoro.seconds % 60).padStart(2, '0')}</div>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" id="pomoToggleBtn" class="px-3 py-1.5 rounded-lg bg-teal-600 text-white text-xs font-semibold">${uiState.pomodoro.running ? 'Pause' : 'Start'}</button>
+              <button type="button" id="pomoResetBtn" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold">Reset</button>
+            </div>
+          </div>
+
+          <!-- Flashcard Quick Review -->
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 space-y-2">
+            <div class="font-bold">Spaced Repetition Flashcard (${esc(fc.subject)})</div>
+            <div class="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+              <div class="font-semibold">${esc(fc.front)}</div>
+              <div id="fcBack" class="hidden mt-2 pt-2 border-t border-slate-200 dark:border-slate-700 text-teal-700 dark:text-teal-300">${esc(fc.back)}</div>
+            </div>
+            <button type="button" id="revealFcBtn" class="px-3 py-1.5 rounded-lg bg-navy-700 text-white text-xs font-semibold">Reveal Answer</button>
+          </div>
+
+          <!-- Personal Medical Notebook -->
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 space-y-2">
+            <div class="font-bold">Digital Medical Notebook (${state.notes.length} notes)</div>
+            <form id="quickNoteForm" class="flex gap-2">
+              <input required name="noteText" placeholder="Write a quick clinical pearl or revision note..." class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent text-xs" />
+              <button type="submit" class="px-3 py-1.5 rounded-lg bg-teal-600 text-white text-xs font-semibold">Save</button>
+            </form>
+            <div class="max-h-28 overflow-y-auto space-y-1">
+              ${state.notes.map(n => `<div class="text-xs p-2 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">${esc(n.content)}</div>`).join('')}
+            </div>
+          </div>
+        </div>
+      `);
+
+      document.getElementById('runBmiBtn').addEventListener('click', () => {
+        const w = Number(document.getElementById('calcWt').value);
+        const h = Number(document.getElementById('calcHt').value) / 100;
+        if (w > 0 && h > 0) {
+          const bmi = (w / (h * h)).toFixed(1);
+          document.getElementById('bmiResult').textContent = `BMI: ${bmi} kg/m²`;
+        }
+      });
+      document.getElementById('runMapBtn').addEventListener('click', () => {
+        const sbp = Number(document.getElementById('calcSbp').value);
+        const dbp = Number(document.getElementById('calcDbp').value);
+        if (sbp > 0 && dbp > 0) {
+          const map = Math.round(dbp + (sbp - dbp) / 3);
+          document.getElementById('mapResult').textContent = `MAP: ${map} mmHg`;
+        }
+      });
+      document.getElementById('revealFcBtn').addEventListener('click', () => document.getElementById('fcBack').classList.remove('hidden'));
+      document.getElementById('quickNoteForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const txt = new FormData(e.target).get('noteText');
+        state.notes.unshift({ id: 'N-' + Date.now(), content: txt, updatedAt: new Date().toISOString() });
+        saveState(); openStudyToolsModal();
+      });
+      document.getElementById('pomoToggleBtn').addEventListener('click', () => {
+        if (uiState.pomodoro.running) {
+          clearInterval(uiState.pomodoro.timerId);
+          uiState.pomodoro.running = false;
+        } else {
+          uiState.pomodoro.running = true;
+          uiState.pomodoro.timerId = setInterval(() => {
+            uiState.pomodoro.seconds = Math.max(0, uiState.pomodoro.seconds - 1);
+            const d = document.getElementById('pomoDisplay');
+            if (d) d.textContent = `${Math.floor(uiState.pomodoro.seconds / 60)}:${String(uiState.pomodoro.seconds % 60).padStart(2, '0')}`;
+          }, 1000);
+        }
+        openStudyToolsModal();
+      });
+      document.getElementById('pomoResetBtn').addEventListener('click', () => {
+        clearInterval(uiState.pomodoro.timerId);
+        uiState.pomodoro.running = false;
+        uiState.pomodoro.seconds = 25 * 60;
+        openStudyToolsModal();
+      });
+    }
+
+    // =========================================================================
+    // 5. BOOTSTRAP & GLOBAL LISTENERS
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      if (state.darkMode) document.documentElement.classList.add('dark');
+      renderNav();
+      renderMain();
+
+      document.getElementById('brandHomeBtn').addEventListener('click', () => setTab('home'));
+      document.getElementById('authHeaderBtn').addEventListener('click', () => setTab('profile'));
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        state.darkMode = !state.darkMode;
+        document.documentElement.classList.toggle('dark', state.darkMode);
+        saveState();
+      });
+      document.getElementById('mobileMenuBtn').addEventListener('click', () => document.getElementById('mobileDrawer').classList.remove('hidden'));
+      document.getElementById('closeMobileDrawerBtn').addEventListener('click', () => document.getElementById('mobileDrawer').classList.add('hidden'));
+      document.getElementById('mobileDrawerBackdrop').addEventListener('click', () => document.getElementById('mobileDrawer').classList.add('hidden'));
+
+      document.getElementById('studyToolsBtn').addEventListener('click', openStudyToolsModal);
+      document.getElementById('mobileStudyToolsBtn').addEventListener('click', () => {
+        document.getElementById('mobileDrawer').classList.add('hidden');
+        openStudyToolsModal();
+      });
+      document.getElementById('footerToolsBtn').addEventListener('click', openStudyToolsModal);
+      document.getElementById('footerAdminBtn').addEventListener('click', () => setTab('admin'));
+      document.getElementById('footerSubBtn').addEventListener('click', () => setTab('subscriptions'));
+
+      const searchInput = document.getElementById('globalSearchInput');
+      searchInput.addEventListener('input', e => runGlobalSearch(e.target.value));
+      document.addEventListener('click', e => {
+        if (!searchInput.contains(e.target) && !document.getElementById('globalSearchDropdown').contains(e.target)) {
+          document.getElementById('globalSearchDropdown').classList.add('hidden');
+        }
+      });
+      document.getElementById('mobileSearchBtn').addEventListener('click', () => {
+        openModal(`
+          <h3 class="font-bold mb-2">Global Search</h3>
+          <input id="modalSearchInp" type="text" placeholder="Type subject, MCQ, or one-liner..." class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-transparent text-sm" />
+          <div id="modalSearchOut" class="mt-3 space-y-1 text-xs"></div>
+        `);
+        document.getElementById('modalSearchInp').addEventListener('input', e => {
+          const q = e.target.value.toLowerCase().trim();
+          const out = document.getElementById('modalSearchOut');
+          if (!q) { out.innerHTML = ''; return; }
+          const hits = state.mcqs.filter(m => m.question.toLowerCase().includes(q) || m.subject.toLowerCase().includes(q)).slice(0, 5);
+          out.innerHTML = hits.map(h => `<div class="p-2 rounded bg-slate-100 dark:bg-slate-800">${esc(h.subject)}: ${esc(h.question.slice(0, 70))}...</div>`).join('') || 'No matches.';
+        });
+      });
+
+      document.getElementById('modalRoot').addEventListener('click', e => {
+        if (e.target.id === 'modalRoot') closeModal();
+      });
+    });
+  </script>
+</body>
+</html>

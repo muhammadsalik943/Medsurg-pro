@@ -1,0 +1,65 @@
+{
+  "plans": [
+    {
+      "id": "monthly",
+      "name": "Monthly Premium",
+      "durationDays": 30,
+      "pricePkr": 1500,
+      "description": "Full unlimited access for 30 days across all MBBS, FCPS & Postgraduate banks.",
+      "active": true
+    },
+    {
+      "id": "three_month",
+      "name": "3-Month Premium",
+      "durationDays": 90,
+      "pricePkr": 4000,
+      "description": "Ideal for term profs and FCPS Part 1 intensive preparation (90 days).",
+      "active": true
+    },
+    {
+      "id": "six_month",
+      "name": "6-Month Premium",
+      "durationDays": 180,
+      "pricePkr": 7500,
+      "description": "Complete semester & clinical rotation coverage with analytics & mocks (180 days).",
+      "active": true
+    },
+    {
+      "id": "annual",
+      "name": "Annual Premium",
+      "durationDays": 365,
+      "pricePkr": 12000,
+      "description": "Full-year access to MBBS, FCPS Part 1 & 2, PG Surgery & Medicine (365 days).",
+      "active": true
+    }
+  ],
+  "paymentRequests": [],
+  "subscriptions": [
+    {
+      "id": "SUB-MXOLBMQT-G17",
+      "subscriberKey": "temp-premium@medsurge.test",
+      "customerName": "Temp Premium Student",
+      "customerEmail": "temp-premium@medsurge.test",
+      "planId": "monthly",
+      "planName": "Monthly Premium",
+      "amountPkr": 1500,
+      "status": "active",
+      "startDate": "2026-12-15T11:00:30.053Z",
+      "expiresAt": "2027-01-14T23:59:59.999Z",
+      "updatedAt": "2026-12-15T11:00:30.053Z"
+    },
+    {
+      "id": "SUB-MXOL9M79-W4E",
+      "subscriberKey": "temp-premium@medsurge.test",
+      "customerName": "Temp Premium Student",
+      "customerEmail": "temp-premium@medsurge.test",
+      "planId": "monthly",
+      "planName": "Monthly Premium",
+      "amountPkr": 1500,
+      "status": "expired",
+      "startDate": "2026-12-15T10:58:56.037Z",
+      "expiresAt": "2027-01-14T23:59:59.999Z",
+      "updatedAt": "2026-12-15T11:00:30.053Z"
+    }
+  ]
+}
